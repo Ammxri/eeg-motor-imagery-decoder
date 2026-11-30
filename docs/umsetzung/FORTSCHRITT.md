@@ -69,8 +69,10 @@ angelegt; `main`, `dev` und die Tags `step-01` … `step-10`, `v1.0.0` nach Frei
 Push hoch (mehr als drei Tags lösen bei GitHub keine Workflows aus), daher liefen nur die zwei CI-Läufe für `main`
 und `dev`.
 
+Nach Anmeldung des Projektverantwortlichen im Browser gesetzt: Repo-Beschreibung, Topics `eeg`, `bci`,
+`motor-imagery`, `mne-python`, `csp`, `eegnet` und Release „v1.0.0 – Motor-imagery EEG decoder“ aus dem Tag `v1.0.0`
+(Ergebnistabelle, Reproduktion, Datenzitationen; ohne Anhang, Guide privat nach D-01).
+
 ### Manuelle Schritte (Projektverantwortlicher)
 
-1. Repo-Beschreibung und Topics `eeg`, `bci`, `motor-imagery`, `mne-python`, `csp`, `eegnet` setzen (GH-04).
-2. Release `v1.0.0` aus dem vorhandenen Tag anlegen, ohne Guide-PDF (D-01).
-3. Colab-Badge einmal durchklicken und die erste Zelle ausführen (AK-09).
+1. Colab-Badge einmal durchklicken und „Laufzeit → Alle ausführen“ starten (AK-09; braucht ein Google-Konto).
