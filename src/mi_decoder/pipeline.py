@@ -19,6 +19,7 @@ from typing import Any
 import mne
 import numpy as np
 import pandas as pd
+import torch
 from joblib import Parallel, delayed
 from sklearn.base import BaseEstimator
 
@@ -38,7 +39,7 @@ from mi_decoder.evaluation import (
     wilcoxon_vs_chance,
 )
 from mi_decoder.features import make_csp
-from mi_decoder.models import build_classical_models, make_lda_pipeline
+from mi_decoder.models import build_classical_models, make_eegnet, make_lda_pipeline
 from mi_decoder.preprocessing import (
     TrialCounts,
     bandpass_filter,
@@ -83,9 +84,17 @@ class SubjectOutcome:
     spectra: dict[str, Any] = field(default_factory=dict)
 
 
-def build_models(cfg: Config, X: np.ndarray, *, eegnet: bool) -> dict[str, BaseEstimator]:
+def build_models(
+    cfg: Config, X: np.ndarray, sfreq: float, *, eegnet: bool
+) -> dict[str, BaseEstimator]:
     """All models of this run; every model gets the same epochs and folds."""
-    return build_classical_models(cfg.csp, cfg.svm, cfg.evaluation.random_state)
+    built = build_classical_models(cfg.csp, cfg.svm, cfg.evaluation.random_state)
+    if eegnet:
+        torch.set_num_threads(1)  # one thread per worker: faster in parallel, reproducible
+        built["eegnet"] = make_eegnet(
+            X.shape[1], X.shape[2], sfreq, cfg.eegnet, cfg.evaluation.random_state
+        )
+    return built
 
 
 def _stack_sessions(
@@ -189,7 +198,9 @@ def process_subject(
     X, y, sessions = _stack_sessions(epochs, dataset.classification_window)
     cv = make_outer_cv(dataset, cfg.evaluation, sessions)
     outcome = SubjectOutcome(subject, counts=total)
-    for name, estimator in build_models(cfg, X, eegnet=eegnet).items():
+    sfreq = next(iter(epochs.values())).info["sfreq"]
+    for name, estimator in build_models(cfg, X, sfreq, eegnet=eegnet).items():
+        set_seeds(cfg.seed)  # same start for every model, independent of model order
         outcome.results[name] = cross_validate_model(estimator, X, y, cv)
 
     outcome.permutation = permutation_test(
@@ -440,6 +451,21 @@ def run_dataset(
         lda = per_subject[per_subject["model"] == "csp_lda"].set_index("subject")["accuracy"]
         best = int(lda.idxmax())
         _example_subject_figures(cfg, dataset_name, best, float(lda[best]), fig_dir)
+        histories = [
+            d["history"]
+            for o in valid
+            if "eegnet" in o.results
+            for d in o.results["eegnet"].details
+            if "history" in d
+        ]
+        if histories:
+            plots.plot_learning_curves(histories, fig_dir / "eegnet_learning_curves.png")
+            best_epochs = [int(np.argmin(h["valid_loss"])) + 1 for h in histories]
+            summary["eegnet_training"] = {
+                "n_fits": len(histories),
+                "best_epoch_median": float(np.median(best_epochs)),
+                "epochs_run_median": float(np.median([len(h["valid_loss"]) for h in histories])),
+            }
 
     summary["runtime_seconds"] = {
         "subjects": subject_time["seconds"],

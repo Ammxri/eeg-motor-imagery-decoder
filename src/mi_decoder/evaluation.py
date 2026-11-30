@@ -102,6 +102,13 @@ def _fold_details(model: BaseEstimator) -> dict[str, Any]:
     details: dict[str, Any] = {}
     if hasattr(model, "best_params_"):
         details["best_params"] = model.best_params_
+    final_step = model.steps[-1][1] if hasattr(model, "steps") else model
+    history = getattr(final_step, "history", None)  # skorch networks (EEGNet)
+    if history is not None and len(history) > 0:
+        details["history"] = {
+            "train_loss": [float(v) for v in history[:, "train_loss"]],
+            "valid_loss": [float(v) for v in history[:, "valid_loss"]],
+        }
     return details
 
 

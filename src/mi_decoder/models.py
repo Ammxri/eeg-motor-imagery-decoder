@@ -7,20 +7,28 @@ CSP, scaler and classifier never see a test trial.
 * Baseline: CSP + LDA with the fixed settings of the MNE example.
 * Main model: CSP + StandardScaler + SVM; CSP and SVM settings are chosen by an
   inner ``GridSearchCV`` (nested cross-validation).
+* Deep-learning comparison: EEGNet (braindecode), trained on the same epochs
+  and the same outer folds.
 """
 
 from __future__ import annotations
 
 from typing import Any
 
+import numpy as np
+import torch
+from braindecode import EEGClassifier
+from braindecode.models import EEGNet
 from sklearn.base import BaseEstimator
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import FunctionTransformer, StandardScaler
 from sklearn.svm import SVC
+from skorch.callbacks import EarlyStopping
+from skorch.dataset import ValidSplit
 
-from mi_decoder.config import CSPConfig, SVMConfig
+from mi_decoder.config import CSPConfig, EEGNetConfig, SVMConfig
 from mi_decoder.features import make_csp
 
 
@@ -114,6 +122,65 @@ def make_nested_svm(csp: CSPConfig, svm: SVMConfig, random_state: int) -> GridSe
         n_jobs=1,
         error_score="raise",
     )
+
+
+def _to_microvolts(X: np.ndarray) -> np.ndarray:
+    """Volts → microvolts as float32: networks train badly on values around 1e-5."""
+    return (X * 1e6).astype(np.float32)
+
+
+def make_eegnet(
+    n_chans: int, n_times: int, sfreq: float, cfg: EEGNetConfig, random_state: int
+) -> Pipeline:
+    """EEGNet (Lawhern et al. 2018) as a scikit-learn compatible estimator.
+
+    EEGNet learns its own temporal filters (≈ band-pass), depthwise spatial
+    filters (≈ CSP) and a classifier in one network. A validation split is
+    taken from the *training* data passed to ``fit`` (i.e. from the outer
+    training fold), and early stopping on its loss restores the best epoch.
+
+    Parameters
+    ----------
+    n_chans, n_times : int
+        Shape of one epoch (C × T).
+    sfreq : float
+        Sampling rate; the temporal kernel covers half a second (64 samples at
+        128 Hz in the original paper).
+    cfg : EEGNetConfig
+        Training settings.
+    random_state : int
+        Seed of the validation split.
+
+    Returns
+    -------
+    sklearn.pipeline.Pipeline
+        Steps ``to_microvolts`` → ``eegnet``.
+    """
+    net = EEGClassifier(
+        EEGNet,
+        module__n_chans=n_chans,
+        module__n_outputs=2,
+        module__n_times=n_times,
+        module__kernel_length=int(sfreq // 2),
+        module__drop_prob=cfg.drop_prob,
+        criterion=torch.nn.CrossEntropyLoss,
+        optimizer=torch.optim.AdamW,
+        optimizer__lr=cfg.learning_rate,
+        optimizer__weight_decay=cfg.weight_decay,
+        batch_size=cfg.batch_size,
+        max_epochs=cfg.max_epochs,
+        train_split=ValidSplit(cfg.valid_fraction, stratified=True, random_state=random_state),
+        callbacks=[
+            (
+                "early_stopping",
+                EarlyStopping(monitor="valid_loss", patience=cfg.patience, load_best=True),
+            )
+        ],
+        iterator_train__drop_last=False,
+        device="cpu",
+        verbose=0,
+    )
+    return Pipeline([("to_microvolts", FunctionTransformer(_to_microvolts)), ("eegnet", net)])
 
 
 def build_classical_models(
