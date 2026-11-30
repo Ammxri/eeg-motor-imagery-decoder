@@ -23,6 +23,7 @@ def small_cfg(cfg):
         datasets={**cfg.datasets, "physionet": physionet},
         csp=replace(cfg.csp, grid_n_components=(4,), grid_reg=(None,)),
         svm=replace(cfg.svm, kernels=("linear",), C=(1.0,), inner_folds=3),
+        eegnet=replace(cfg.eegnet, max_epochs=4, patience=2),
     )
 
 
@@ -66,7 +67,10 @@ def test_run_dataset_writes_every_file(small_cfg, tmp_path):
         "time_resolved_accuracy.png",
         "filter_response.png",
         "psd_before_after_filter.png",
+        "eegnet_learning_curves.png",
     } <= figures
+    assert summary["eegnet_training"]["n_fits"] == 5
+    assert set(pd.read_csv(tmp_path / "model_comparison.csv")["model_b"]) == {"csp_svm", "eegnet"}
     saved = read_json(tmp_path / "summary.json")
     for key in ("packages", "seed", "git_revision", "timestamp_utc", "mode"):
         assert key in saved["metadata"]
