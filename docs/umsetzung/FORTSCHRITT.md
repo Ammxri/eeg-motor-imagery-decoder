@@ -46,6 +46,26 @@ Notebook 01 mit nbclient ausgeführt, ohne Fehlerausgaben.
   unterdrückt, weil sie aus MOABB stammt und keine Auswirkung auf die Daten hat.
 - Gate-2-Lauf (ohne EEGNet, vor der Rang-Optimierung, unter Parallel-Last): 49 min für 109 Probanden.
 
-## Abnahme
+## Abnahme (30.11.2026)
 
-Wird zur Abnahme ergänzt (AK-01 … AK-11).
+| ID | Ergebnis | Nachweis |
+|---|---|---|
+| AK-01 | erfüllt | Frischer Klon (`git clone -b dev`) in leeren Ordner, Windows 11, `py -3.13 -m venv`, `pip install -r requirements.lock`, `pip install -e . --no-deps` (9,4 min), dann `python -m mi_decoder run --dataset physionet --mode quick` ohne Fehler (4,0 min inkl. EEGNet) |
+| AK-02 | erfüllt | Vergleich `metrics_per_subject.csv` frisch vs. committet: größte Abweichung 0,0000 (LDA/SVM, alle vier Metriken; EEGNet ebenfalls 0,0000) |
+| AK-03 | erfüllt | Referenz-Reproduktion 0,922 (dokumentiert 0,922, Abweichung 0,0002) |
+| AK-04 | erfüllt | CSP + SVM auf A: 0,561 ± 0,136 über 106 Probanden, Wilcoxon gegen 0,5 p ≈ 8·10⁻⁵ |
+| AK-05 | lokal erfüllt, CI nicht verifiziert | 57 Tests grün, Coverage 97,5 %, ruff grün, Notebook ohne Fehler; CI läuft erst nach dem Push |
+| AK-06 | nicht verifiziert | README-Darstellung auf GitHub (Mermaid, Bilder) nach dem Push prüfen |
+| AK-07 | privat erfüllt | Guide-PDF baut mit einem Befehl (rund 215 Seiten), alle Kapitel nach Schablone, Zahlen aus den Ergebnisdateien, 0 Lücken |
+| AK-08 | privat erfüllt | Nachbau aus leerem Ordner: alle Tags `step-01` … `step-10` dateigleich; quick-Lauf im Nachbau identisch (Abweichung 0,0000) |
+| AK-09 | teilweise | Windows/PowerShell-Schnellstart durchgespielt (AK-01); Colab und macOS manuell |
+| AK-10 | erfüllt | 102 versionierte Dateien, keine Rohdaten, größte Datei 0,3 MB; Lizenzen und Zitationen im README und in `CITATION.cff` |
+| AK-11 | erfüllt | `ANFORDERUNGEN.md` |
+
+### Manuelle Schritte (Projektverantwortlicher)
+
+1. Leeres GitHub-Repository `eeg-motor-imagery-decoder` anlegen (sonst README-Badges und Colab-Zelle anpassen, A-18).
+2. Freigabe für den Push von `main`, `dev`, den Tags `step-01` … `step-10` und `v1.0.0`.
+3. Nach dem Push: CI grün? README auf GitHub ansehen (AK-06); Repo-Beschreibung und Topics `eeg`, `bci`,
+   `motor-imagery`, `mne-python`, `csp`, `eegnet` setzen; Release `v1.0.0` anlegen (ohne Guide, D-01).
+4. Colab-Badge einmal durchklicken (AK-09).
