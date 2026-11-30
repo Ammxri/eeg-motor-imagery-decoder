@@ -22,7 +22,7 @@ Stand: 30.11.2026.
 | FR-12 Datensatz B mit denselben Funktionen, Sitzung 1 → 2 | Should | erfüllt | `--dataset bnci2014_001` → `results/bnci2014_001/` |
 | FR-13 Abbildungen ≥ 150 dpi, englische Achsen mit Einheiten | Must | erfüllt | `plots.py` (DPI 150); `results/<ds>/<modus>/figures/`; README |
 | FR-14 ERD/ERS-Karte C3/C4, Accuracy über die Zeit | Should | erfüllt | `erd_ers_c3_c4.png`, `time_resolved_accuracy.png`, `time_resolved_accuracy.csv` |
-| FR-15 Notebook 01, quick, gespeicherte Outputs, CI | Must | erfüllt lokal; CI nicht verifiziert | `notebooks/01_mi_decoding.ipynb` mit nbclient ausgeführt; nbmake-Schritt in `ci.yml`; 02/03 optional entfallen (A-16) |
+| FR-15 Notebook 01, quick, gespeicherte Outputs, CI | Must | erfüllt | `notebooks/01_mi_decoding.ipynb` mit nbclient ausgeführt; nbmake-Schritt in `ci.yml`; 02/03 optional entfallen (A-16) |
 | FR-16 CLI `run --dataset … --mode quick|full` | Must | erfüllt | `__main__.py`; `test_cli_reference_and_run` |
 | FR-17 Metadaten je Lauf | Must | erfüllt | `summary.json` → `metadata` (Pakete, Seed, Git-Hash, Zeit, Modus), `excluded_subjects`, `runtime_seconds` |
 
@@ -32,10 +32,10 @@ Stand: 30.11.2026.
 |---|---|---|
 | NFR-01 Pins + Lock, Seeds, zwei Läufe identisch | erfüllt | `requirements*.lock` (A-03); LDA/SVM: wiederholter quick-Lauf identisch; EEGNet identisch auf derselben Maschine, Toleranz ± 0,02 (A-13) |
 | NFR-02 Laufzeit quick ≤ 10/20 min, full gemessen | erfüllt | quick inkl. EEGNet 4,0 min (frischer Klon); full A 42,8 min, B 6,6 min; `summary.json` → `runtime_seconds`; README |
-| NFR-03 Windows, Linux/macOS, Colab | teilweise | Windows 11 hier verifiziert (Entwicklung, Tests, Läufe); Linux über CI (nach Push); macOS und Colab nicht verifiziert (AK-09) |
+| NFR-03 Windows, Linux/macOS, Colab | teilweise | Windows 11 verifiziert (Entwicklung, Tests, Läufe, frischer Klon); Linux über GitHub Actions (Ubuntu) verifiziert; macOS und Colab nicht verifiziert (AK-09) |
 | NFR-04 src-Layout, Type Hints, NumPy-Docstrings, ruff | erfüllt | `ruff check` und `ruff format --check` grün |
 | NFR-05 pytest, synthetische Unit-Tests, Leakage-Test, Integrationstest, Coverage ≥ 80 % | erfüllt | 57 Tests grün, Coverage 97,5 % (FORTSCHRITT.md) |
-| NFR-06 CI bei Push/PR, Datencache, Badge | nicht verifiziert | `.github/workflows/ci.yml`; läuft erst nach dem Push |
+| NFR-06 CI bei Push/PR, Datencache, Badge | erfüllt | `.github/workflows/ci.yml`; Läufe auf `main` und `dev` grün, Badge „passing“ im README |
 | NFR-07 Fit nur auf Trainingsfolds, alle Probanden berichtet, Zufall/Signifikanz | erfüllt | Leakage-Test; alle Probanden in CSV und Abbildung; README nennt Zufallsniveau und p-Werte |
 | NFR-08 (d × N)-Notation | erfüllt | `features.py`, `preprocessing.py` (Docstrings); Guide Kap. 6 (privat) |
 | NFR-09 MIT, CITATION.cff, Datenlizenzen | erfüllt | `LICENSE`, `CITATION.cff`, README |
@@ -49,7 +49,7 @@ Stand: 30.11.2026.
 | GH-01 README-Reihenfolge | erfüllt | README: Pitch → Ergebnisse + Abbildung → Mermaid → Quickstart → Colab → Struktur → Grenzen → Referenzen → Lizenz (Colab-Badge oben und im Quickstart) |
 | GH-02 Limitations | erfüllt | README „Limitations“ |
 | GH-03 Referenzen | erfüllt | README „References“ |
-| GH-04 Release v1.0.0 mit PDF-Guide, Topics | abgewichen / offen | Guide privat (D-01); Release und Topics nach dem Push durch den Projektverantwortlichen |
+| GH-04 Release v1.0.0 mit PDF-Guide, Topics | abgewichen / offen | Tag `v1.0.0` gepusht; Guide privat (D-01); Release-Seite, Beschreibung und Topics legt der Projektverantwortliche an |
 | GH-05 keine Datei > 5 MB, .gitignore | erfüllt | `git ls-files` geprüft (FORTSCHRITT.md) |
 
 ## Guide (privat, D-01)
@@ -66,8 +66,8 @@ Stand: 30.11.2026.
 | AK-02 Zahlen = committete Ergebnisse (± 0,001) | erfüllt | größte Abweichung 0,0000 |
 | AK-03 Referenz-Reproduktion | erfüllt | 0,922 |
 | AK-04 CSP + SVM auf A über die Gruppe signifikant über 0,5 | erfüllt | `summary.json` → `group_vs_chance.csp_svm`: p ≈ 8·10⁻⁵ |
-| AK-05 Tests, Lint, CI, Notebook | lokal erfüllt; CI nicht verifiziert | |
-| AK-06 README rendert auf GitHub | nicht verifiziert | manuell nach dem Push |
+| AK-05 Tests, Lint, CI, Notebook | erfüllt | lokal und GitHub Actions grün |
+| AK-06 README rendert auf GitHub | erfüllt | geprüft am 30.11.2026 (FORTSCHRITT.md) |
 | AK-07 PDF-Guide baut mit einem Befehl | privat erfüllt | |
 | AK-08 Nachbau-Pfad aus leerem Ordner | privat erfüllt | alle Tags dateigleich, quick-Lauf im Nachbau identisch |
 | AK-09 Windows/PowerShell und Colab Schnellstart | teilweise | Windows hier durchgespielt; Colab manuell |

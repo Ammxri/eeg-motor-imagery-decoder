@@ -54,18 +54,23 @@ Notebook 01 mit nbclient ausgeführt, ohne Fehlerausgaben.
 | AK-02 | erfüllt | Vergleich `metrics_per_subject.csv` frisch vs. committet: größte Abweichung 0,0000 (LDA/SVM, alle vier Metriken; EEGNet ebenfalls 0,0000) |
 | AK-03 | erfüllt | Referenz-Reproduktion 0,922 (dokumentiert 0,922, Abweichung 0,0002) |
 | AK-04 | erfüllt | CSP + SVM auf A: 0,561 ± 0,136 über 106 Probanden, Wilcoxon gegen 0,5 p ≈ 8·10⁻⁵ |
-| AK-05 | lokal erfüllt, CI nicht verifiziert | 57 Tests grün, Coverage 97,5 %, ruff grün, Notebook ohne Fehler; CI läuft erst nach dem Push |
-| AK-06 | nicht verifiziert | README-Darstellung auf GitHub (Mermaid, Bilder) nach dem Push prüfen |
+| AK-05 | erfüllt | lokal 57 Tests grün, Coverage 97,5 %; GitHub Actions auf `main` und `dev` grün (Lint, Tests mit Coverage ≥ 80 %, Notebook per nbmake, Ubuntu, ca. 10 min) |
+| AK-06 | erfüllt | README auf github.com geprüft: CI-Badge „passing“, Tabellen, drei Abbildungen geladen, Mermaid-Diagramm gerendert, „Cite this repository“ aus CITATION.cff |
 | AK-07 | privat erfüllt | Guide-PDF baut mit einem Befehl (rund 215 Seiten), alle Kapitel nach Schablone, Zahlen aus den Ergebnisdateien, 0 Lücken |
 | AK-08 | privat erfüllt | Nachbau aus leerem Ordner: alle Tags `step-01` … `step-10` dateigleich; quick-Lauf im Nachbau identisch (Abweichung 0,0000) |
 | AK-09 | teilweise | Windows/PowerShell-Schnellstart durchgespielt (AK-01); Colab und macOS manuell |
 | AK-10 | erfüllt | 102 versionierte Dateien, keine Rohdaten, größte Datei 0,3 MB; Lizenzen und Zitationen im README und in `CITATION.cff` |
 | AK-11 | erfüllt | `ANFORDERUNGEN.md` |
 
+### Veröffentlichung
+
+30.11.2026: Repository `https://github.com/Ammxri/eeg-motor-imagery-decoder` (öffentlich) vom Projektverantwortlichen
+angelegt; `main`, `dev` und die Tags `step-01` … `step-10`, `v1.0.0` nach Freigabe gepusht. Die Tags gingen in einem
+Push hoch (mehr als drei Tags lösen bei GitHub keine Workflows aus), daher liefen nur die zwei CI-Läufe für `main`
+und `dev`.
+
 ### Manuelle Schritte (Projektverantwortlicher)
 
-1. Leeres GitHub-Repository `eeg-motor-imagery-decoder` anlegen (sonst README-Badges und Colab-Zelle anpassen, A-18).
-2. Freigabe für den Push von `main`, `dev`, den Tags `step-01` … `step-10` und `v1.0.0`.
-3. Nach dem Push: CI grün? README auf GitHub ansehen (AK-06); Repo-Beschreibung und Topics `eeg`, `bci`,
-   `motor-imagery`, `mne-python`, `csp`, `eegnet` setzen; Release `v1.0.0` anlegen (ohne Guide, D-01).
-4. Colab-Badge einmal durchklicken (AK-09).
+1. Repo-Beschreibung und Topics `eeg`, `bci`, `motor-imagery`, `mne-python`, `csp`, `eegnet` setzen (GH-04).
+2. Release `v1.0.0` aus dem vorhandenen Tag anlegen, ohne Guide-PDF (D-01).
+3. Colab-Badge einmal durchklicken und die erste Zelle ausführen (AK-09).
