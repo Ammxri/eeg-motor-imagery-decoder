@@ -1,0 +1,269 @@
+"""Figures (PNG, 150 dpi, English axis labels with units).
+
+Every function draws one figure, saves it and returns the path. The functions
+only draw; all numbers come from :mod:`mi_decoder.pipeline`.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")  # no display needed (CI, servers)
+
+import matplotlib.pyplot as plt  # noqa: E402
+import mne  # noqa: E402
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+DPI = 150
+CLASS_COLORS = {"left": "#1f77b4", "right": "#d62728"}
+MODEL_LABELS = {"csp_lda": "CSP + LDA", "csp_svm": "CSP + SVM", "eegnet": "EEGNet"}
+MODEL_COLORS = {"csp_lda": "#7f7f7f", "csp_svm": "#2ca02c", "eegnet": "#9467bd"}
+
+
+def _save(fig: plt.Figure, path: Path) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=DPI, bbox_inches="tight")
+    plt.close(fig)
+    return path
+
+
+def plot_filter_response(h: np.ndarray, sfreq: float, l_freq: float, h_freq: float, path: Path):
+    """Magnitude response of the band-pass FIR filter (FR-03)."""
+    freqs = np.linspace(0, sfreq / 2, 2048)
+    response = np.abs(np.fft.rfft(h, n=2 * (len(freqs) - 1)))
+    fig, ax = plt.subplots(figsize=(6, 3.2))
+    ax.plot(freqs, 20 * np.log10(np.maximum(response, 1e-12)), color="k", lw=1.2)
+    ax.axvspan(
+        l_freq, h_freq, color="#2ca02c", alpha=0.12, label=f"pass band {l_freq:g}–{h_freq:g} Hz"
+    )
+    ax.set(xlabel="Frequency (Hz)", ylabel="Gain (dB)", ylim=(-80, 5), xlim=(0, sfreq / 2))
+    ax.set_title(f"Zero-phase FIR band-pass, {len(h)} taps at {sfreq:g} Hz")
+    ax.legend(loc="lower right", frameon=False)
+    ax.grid(alpha=0.3)
+    return _save(fig, path)
+
+
+def plot_psd_before_after(
+    raw_before: mne.io.BaseRaw, raw_after: mne.io.BaseRaw, l_freq: float, h_freq: float, path: Path
+):
+    """Channel-averaged spectrum before and after the band-pass (FR-03)."""
+    fig, ax = plt.subplots(figsize=(6, 3.2))
+    for raw, label, color in ((raw_before, "before", "#7f7f7f"), (raw_after, "after", "k")):
+        spectrum = raw.compute_psd(fmax=raw.info["sfreq"] / 2, verbose="error")
+        power = spectrum.get_data().mean(axis=0) * 1e12  # V²/Hz → µV²/Hz
+        ax.plot(
+            spectrum.freqs, 10 * np.log10(power), color=color, lw=1.2, label=f"{label} filtering"
+        )
+    ax.axvspan(l_freq, h_freq, color="#2ca02c", alpha=0.12)
+    ax.set(xlabel="Frequency (Hz)", ylabel="Power (dB re 1 µV²/Hz)")
+    ax.set_title("Power spectral density, mean over channels")
+    ax.legend(frameon=False)
+    ax.grid(alpha=0.3)
+    return _save(fig, path)
+
+
+def plot_psd_c3_c4(freqs: np.ndarray, psd: dict[str, np.ndarray], n_subjects: int, path: Path):
+    """Group-mean spectrum at C3 and C4 for each class (FR-13).
+
+    Parameters
+    ----------
+    freqs : ndarray, shape (F,)
+        Frequencies in Hz.
+    psd : dict
+        ``{"left": array (2, F), "right": array (2, F)}`` in dB, rows C3 and C4.
+    n_subjects : int
+        Number of averaged subjects (shown in the title).
+    path : Path
+        Output file.
+    """
+    fig, axes = plt.subplots(1, 2, figsize=(9, 3.4), sharey=True)
+    for idx, (ax, channel) in enumerate(zip(axes, ("C3", "C4"), strict=True)):
+        for label in ("left", "right"):
+            ax.plot(
+                freqs, psd[label][idx], color=CLASS_COLORS[label], lw=1.5, label=f"{label} hand"
+            )
+        ax.axvspan(8, 12, color="#ff7f0e", alpha=0.08)
+        ax.axvspan(13, 30, color="#2ca02c", alpha=0.06)
+        ax.set(title=f"{channel} ({'left' if channel == 'C3' else 'right'} hemisphere)")
+        ax.set_xlabel("Frequency (Hz)")
+        ax.grid(alpha=0.3)
+    axes[0].set_ylabel("Power (dB re 1 µV²/Hz)")
+    axes[0].legend(frameon=False, title="Imagined")
+    fig.suptitle(f"Spectra during imagery (0.5–3.5 s), mean of {n_subjects} subjects", y=1.02)
+    return _save(fig, path)
+
+
+def plot_erd_maps(times: np.ndarray, freqs: np.ndarray, tfr: dict[str, np.ndarray], path: Path):
+    """ERD/ERS time-frequency maps at C3/C4, percent change from baseline (FR-14).
+
+    Parameters
+    ----------
+    times, freqs : ndarray
+        Time (s, relative to the cue) and frequency (Hz) axes.
+    tfr : dict
+        ``{"left": array (2, F, T), "right": array (2, F, T)}`` in percent.
+    path : Path
+        Output file.
+    """
+    fig, axes = plt.subplots(2, 2, figsize=(9, 6), sharex=True, sharey=True)
+    limit = 40
+    image = None
+    for row, label in enumerate(("left", "right")):
+        for col, channel in enumerate(("C3", "C4")):
+            ax = axes[row, col]
+            image = ax.pcolormesh(
+                times,
+                freqs,
+                tfr[label][col],
+                cmap="RdBu_r",
+                vmin=-limit,
+                vmax=limit,
+                shading="auto",
+            )
+            ax.axvline(0, color="k", lw=0.8, ls="--")
+            ax.set_title(f"{channel}, imagined {label} hand")
+            if row == 1:
+                ax.set_xlabel("Time after cue (s)")
+            if col == 0:
+                ax.set_ylabel("Frequency (Hz)")
+    fig.colorbar(image, ax=axes, label="Power change from baseline (%)", shrink=0.8)
+    fig.suptitle("Event-related (de)synchronisation, blue = ERD", y=0.98)
+    return _save(fig, path)
+
+
+def plot_csp_patterns(csp, info: mne.Info, subject: int, accuracy: float, path: Path):
+    """Scalp maps of the CSP patterns of one example subject (FR-05, FR-13)."""
+    spatial_filter = mne.decoding.get_spatial_filter_from_estimator(csp, info=info)
+    fig = spatial_filter.plot_patterns(
+        components=list(range(csp.n_components)),
+        ch_type="eeg",
+        units="Pattern (AU)",
+        name_format="CSP %d",
+        size=1.6,
+        show=False,
+    )
+    fig.suptitle(
+        f"CSP patterns, subject {subject} (fit on all trials for display only; "
+        f"CV accuracy {accuracy:.2f})",
+        fontsize=9,
+    )
+    return _save(fig, path)
+
+
+def plot_subject_accuracies(
+    per_subject: pd.DataFrame, model: str, threshold: float, alpha: float, path: Path
+):
+    """Accuracy of every subject, sorted, with chance and significance lines (FR-13)."""
+    data = per_subject[per_subject["model"] == model].sort_values("accuracy").reset_index()
+    fig, ax = plt.subplots(figsize=(max(6, 0.09 * len(data) + 3), 3.6))
+    colors = [MODEL_COLORS[model] if acc >= threshold else "#c7c7c7" for acc in data["accuracy"]]
+    ax.bar(np.arange(len(data)), data["accuracy"], color=colors, width=0.8)
+    ax.axhline(0.5, color="k", lw=1, ls="--", label="chance (0.5)")
+    ax.axhline(
+        threshold, color="#d62728", lw=1, ls=":", label=f"binomial p < {alpha:g} ({threshold:.2f})"
+    )
+    ax.set(ylim=(0.3, 1.0), xlim=(-0.6, len(data) - 0.4), ylabel="Accuracy (5-fold CV)")
+    if len(data) <= 20:
+        ax.set_xticks(np.arange(len(data)), [f"S{s}" for s in data["subject"]], rotation=90)
+        ax.set_xlabel("Subject")
+    else:
+        ax.set_xticks([])
+        ax.set_xlabel(f"{len(data)} subjects, sorted by accuracy")
+    n_above = int(np.sum(data["accuracy"] >= threshold))
+    ax.set_title(
+        f"{MODEL_LABELS[model]}: {n_above} of {len(data)} subjects above the binomial threshold"
+    )
+    ax.legend(frameon=False, loc="upper left")
+    return _save(fig, path)
+
+
+def plot_confusion(confusion: np.ndarray, model: str, path: Path):
+    """Row-normalised confusion matrix summed over subjects and folds (FR-13)."""
+    rates = confusion / confusion.sum(axis=1, keepdims=True)
+    fig, ax = plt.subplots(figsize=(3.6, 3.2))
+    ax.imshow(rates, cmap="Blues", vmin=0, vmax=1)
+    for i in range(2):
+        for j in range(2):
+            ax.text(
+                j,
+                i,
+                f"{rates[i, j]:.2f}\n(n={confusion[i, j]})",
+                ha="center",
+                va="center",
+                color="white" if rates[i, j] > 0.6 else "black",
+                fontsize=9,
+            )
+    ax.set_xticks([0, 1], ["left", "right"])
+    ax.set_yticks([0, 1], ["left", "right"])
+    ax.set(
+        xlabel="Predicted class", ylabel="True class", title=f"{MODEL_LABELS[model]}, all subjects"
+    )
+    return _save(fig, path)
+
+
+def plot_model_comparison(per_subject: pd.DataFrame, tests: pd.DataFrame, path: Path):
+    """Per-subject accuracy of every model, paired lines and Wilcoxon p-values (FR-10)."""
+    models = [m for m in MODEL_LABELS if m in set(per_subject["model"])]
+    wide = per_subject.pivot(index="subject", columns="model", values="accuracy")[models]
+    fig, ax = plt.subplots(figsize=(1.8 * len(models) + 2, 4))
+    positions = np.arange(len(models))
+    for _, row in wide.iterrows():
+        ax.plot(positions, row.values, color="#c7c7c7", lw=0.6, zorder=1)
+    for pos, model in zip(positions, models, strict=True):
+        ax.scatter(np.full(len(wide), pos), wide[model], s=10, color=MODEL_COLORS[model], zorder=2)
+        ax.boxplot(
+            wide[model],
+            positions=[pos],
+            widths=0.35,
+            showfliers=False,
+            zorder=3,
+            medianprops={"color": "k"},
+        )
+    ax.axhline(0.5, color="k", lw=1, ls="--")
+    ax.set_xticks(positions, [MODEL_LABELS[m] for m in models])
+    ax.set(ylabel="Accuracy per subject", ylim=(0.2, 1.05), xlim=(-0.6, len(models) - 0.4))
+    lines = [
+        f"{MODEL_LABELS[r.model_a]} vs {MODEL_LABELS[r.model_b]}: "
+        f"Δ={r.mean_difference:+.3f}, p={r.pvalue:.3g}"
+        for r in tests.itertuples()
+    ]
+    ax.set_title("Paired Wilcoxon tests\n" + "\n".join(lines), fontsize=8)
+    return _save(fig, path)
+
+
+def plot_time_resolved(table: pd.DataFrame, window: tuple[float, float], path: Path):
+    """Group accuracy over time from the sliding-window decoding (FR-14)."""
+    grouped = table.groupby("center")["accuracy"]
+    mean, sem = grouped.mean(), grouped.sem().fillna(0)
+    fig, ax = plt.subplots(figsize=(6, 3.2))
+    ax.plot(mean.index, mean.values, color="k", lw=1.5, label="CSP + LDA, mean ± SEM")
+    ax.fill_between(mean.index, mean - sem, mean + sem, color="k", alpha=0.15)
+    ax.axhline(0.5, color="k", lw=1, ls="--", label="chance")
+    ax.axvline(0, color="#d62728", lw=1, label="cue")
+    ax.axvspan(*window, color="#2ca02c", alpha=0.12, label="classification window")
+    ax.set(xlabel="Window centre, time after cue (s)", ylabel="Accuracy (5-fold CV)")
+    ax.set_title(f"Decoding over time, 0.5 s windows, {table['subject'].nunique()} subjects")
+    ax.legend(frameon=False, fontsize=8, loc="upper left")
+    ax.grid(alpha=0.3)
+    return _save(fig, path)
+
+
+def plot_learning_curves(histories: list[dict[str, list[float]]], path: Path):
+    """EEGNet training and validation loss of every fold and subject (FR-11)."""
+    fig, ax = plt.subplots(figsize=(6, 3.4))
+    for history in histories:
+        ax.plot(history["train_loss"], color="#1f77b4", alpha=0.25, lw=0.8)
+        ax.plot(history["valid_loss"], color="#ff7f0e", alpha=0.25, lw=0.8)
+    ax.plot([], [], color="#1f77b4", label="training loss")
+    ax.plot([], [], color="#ff7f0e", label="validation loss")
+    ax.set(
+        xlabel="Epoch",
+        ylabel="Cross-entropy loss",
+        title=f"EEGNet learning curves ({len(histories)} folds)",
+    )
+    ax.legend(frameon=False)
+    ax.grid(alpha=0.3)
+    return _save(fig, path)
