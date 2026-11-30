@@ -70,6 +70,15 @@ def test_mne_csp_in_a_pipeline_decodes_synthetic_data(mi_arrays):
     assert scores.mean() > 0.9
 
 
+def test_explicit_rank_gives_the_same_features(mi_arrays):
+    X, y, _ = mi_arrays
+    X = X - X.mean(axis=1, keepdims=True)  # average reference → rank C − 1 = 7
+    estimated = features.make_csp(4).fit(X, y).transform(X)
+    explicit_csp = features.make_csp(4, rank=7)
+    assert explicit_csp.rank == {"eeg": 7}
+    np.testing.assert_allclose(explicit_csp.fit(X, y).transform(X), estimated, rtol=1e-6)
+
+
 @pytest.mark.data
 def test_reference_reproduction_passes_gate_1(cfg):
     """FR-02 / Gate 1: within 0.05 of the documented 0.92."""
