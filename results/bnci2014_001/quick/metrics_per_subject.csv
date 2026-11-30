@@ -1,0 +1,10 @@
+subject,model,accuracy,balanced_accuracy,kappa,roc_auc,n_left,n_right,n_dropped,perm_pvalue,best_params
+1,csp_lda,0.8681,0.8681,0.7361,0.9832,144,144,0,0.0476,
+1,csp_svm,0.8056,0.8056,0.6111,0.9859,144,144,0,,"{'csp__n_components': 6, 'csp__reg': None, 'svm__C': 10.0, 'svm__kernel': 'linear'}"
+1,eegnet,0.8611,0.8611,0.7222,0.9491,144,144,0,,
+2,csp_lda,0.6042,0.6042,0.2083,0.6804,144,144,0,0.0476,
+2,csp_svm,0.6181,0.6181,0.2361,0.7162,144,144,0,,"{'csp__n_components': 4, 'csp__reg': None, 'svm__C': 1.0, 'svm__kernel': 'rbf'}"
+2,eegnet,0.5833,0.5833,0.1667,0.6190,144,144,0,,
+3,csp_lda,0.9514,0.9514,0.9028,0.9992,144,144,0,0.0476,
+3,csp_svm,0.9444,0.9444,0.8889,0.9986,144,144,0,,"{'csp__n_components': 4, 'csp__reg': None, 'svm__C': 1.0, 'svm__kernel': 'linear'}"
+3,eegnet,0.9583,0.9583,0.9167,0.9898,144,144,0,,

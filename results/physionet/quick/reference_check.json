@@ -1,0 +1,10 @@
+{
+  "accuracy": 0.9222,
+  "accuracy_std": 0.0711,
+  "chance_level": 0.5333,
+  "expected_accuracy": 0.922,
+  "tolerance": 0.05,
+  "deviation": 0.0002,
+  "passed": true,
+  "n_epochs": 45
+}

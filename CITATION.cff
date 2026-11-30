@@ -1,0 +1,58 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, and cite the datasets listed in the README."
+title: "EEG Motor-Imagery Decoder: CSP + LDA/SVM and EEGNet on PhysioNet EEGMMIDB and BCI Competition IV 2a"
+type: software
+authors:
+  - family-names: Ahad
+    given-names: Ammar
+    affiliation: "Hochschule Trier (Germany)"
+version: 1.0.0
+date-released: 2026-12-01
+license: MIT
+keywords:
+  - eeg
+  - bci
+  - motor-imagery
+  - mne-python
+  - csp
+  - eegnet
+references:
+  - type: dataset
+    title: "EEG Motor Movement/Imagery Dataset (version 1.0.0)"
+    authors:
+      - family-names: Schalk
+        given-names: Gerwin
+    year: 2009
+    publisher:
+      name: PhysioNet
+    doi: 10.13026/C28G6P
+    license: ODC-By-1.0
+  - type: article
+    title: "BCI2000: A General-Purpose Brain-Computer Interface (BCI) System"
+    authors:
+      - family-names: Schalk
+        given-names: Gerwin
+      - family-names: McFarland
+        given-names: Dennis J.
+      - family-names: Hinterberger
+        given-names: Thilo
+      - family-names: Birbaumer
+        given-names: Niels
+      - family-names: Wolpaw
+        given-names: Jonathan R.
+    journal: "IEEE Transactions on Biomedical Engineering"
+    volume: 51
+    issue: 6
+    start: 1034
+    end: 1043
+    year: 2004
+  - type: article
+    title: "Review of the BCI Competition IV"
+    authors:
+      - family-names: Tangermann
+        given-names: Michael
+      - name: "et al."
+    journal: "Frontiers in Neuroscience"
+    volume: 6
+    year: 2012
+    doi: 10.3389/fnins.2012.00055

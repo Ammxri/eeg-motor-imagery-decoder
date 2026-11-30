@@ -1,0 +1,16 @@
+subject,model,accuracy,balanced_accuracy,kappa,roc_auc,n_left,n_right,n_dropped,perm_pvalue,best_params
+1,csp_lda,0.7333,0.7250,0.4554,0.7800,23,22,0,0.0476,
+1,csp_svm,0.6889,0.6850,0.3765,0.7700,23,22,0,,"{'csp__n_components': 4, 'csp__reg': None, 'svm__C': 10.0, 'svm__kernel': 'linear'}"
+1,eegnet,0.6222,0.6300,0.2585,0.6300,23,22,0,,
+2,csp_lda,0.7556,0.7650,0.5169,0.7900,23,22,0,0.0476,
+2,csp_svm,0.7778,0.7950,0.5671,0.8700,23,22,0,,"{'csp__n_components': 6, 'csp__reg': None, 'svm__C': 0.1, 'svm__kernel': 'linear'}"
+2,eegnet,0.6444,0.6500,0.2914,0.7500,23,22,0,,
+3,csp_lda,0.6000,0.6050,0.2071,0.5800,23,22,0,0.2381,
+3,csp_svm,0.6000,0.6050,0.2024,0.5800,23,22,0,,"{'csp__n_components': 2, 'csp__reg': None, 'svm__C': 10.0, 'svm__kernel': 'rbf'}"
+3,eegnet,0.5556,0.5500,0.1009,0.5500,23,22,0,,
+4,csp_lda,0.4667,0.4600,-0.0838,0.3900,23,22,0,0.6667,
+4,csp_svm,0.4000,0.3950,-0.2115,0.4500,23,22,0,,"{'csp__n_components': 2, 'csp__reg': None, 'svm__C': 1.0, 'svm__kernel': 'rbf'}"
+4,eegnet,0.5556,0.5450,0.0891,0.5800,23,22,0,,
+5,csp_lda,0.4667,0.4500,-0.1013,0.4800,21,24,0,0.7619,
+5,csp_svm,0.4889,0.4800,-0.0311,0.4000,21,24,0,,"{'csp__n_components': 6, 'csp__reg': None, 'svm__C': 0.1, 'svm__kernel': 'rbf'}"
+5,eegnet,0.5111,0.4850,-0.0396,0.5500,21,24,0,,
