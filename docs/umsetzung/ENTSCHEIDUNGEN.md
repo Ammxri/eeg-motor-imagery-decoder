@@ -82,7 +82,9 @@ doi:10.1038/s44360-026-00096-z). README nennt diese und die klassische Goldberge
 **A-12 Docker (Could) nicht gebaut.** Drei Basen (Windows, Linux/macOS, Colab) decken NFR-03 ab.
 
 **A-13 EEGNet-Einstellungen.** `braindecode.models.EEGNet` (2.1.0; den Alias `EEGNetv4` gibt es dort nicht mehr)
-mit den Voreinstellungen des Artikels (F1 = 8, D = 2, Dropout 0,25). Einzige Anpassung: die zeitliche Kernellänge
+mit den Voreinstellungen von braindecode (F1 = 8, D = 2 wie im Artikel; Dropout 0,25 – der Artikel nennt 0,5 für
+Analysen innerhalb eines Probanden und 0,25 probandenübergreifend; 0,25 bleibt als Standard der Bibliothek, kein
+Tuning, siehe Nicht-Ziele). Einzige Anpassung: die zeitliche Kernellänge
 deckt wie im Artikel eine halbe Sekunde ab (`sfreq // 2`: 80 Samples bei 160 Hz, 125 bei 250 Hz; im Artikel 64 bei
 128 Hz). Training mit AdamW (lr 0,001), Batch 16, höchstens 300 Epochen, Early Stopping (Geduld 30) auf dem
 Validierungsverlust, Validierung 20 % stratifiziert aus dem äußeren Trainingsfold. Eingabe in µV als float32.
@@ -100,6 +102,18 @@ unverändert; t = 0 ist in beiden Datensätzen der Cue.
 in jedem CSP-Fit per SVD (rund zwei Drittel der Rechenzeit). Die Pipeline übergibt `rank = C − 1`; die Merkmale sind
 identisch (Test `test_explicit_rank_gives_the_same_features`, Proband 2: gleiche Accuracy). Die
 Referenz-Reproduktion (FR-02) bleibt wörtlich beim Beispiel und schätzt den Rang selbst.
+
+**A-17 Lehrbuch-CSP korrigiert (step-10).** Beim Schreiben der Erklärungen fiel auf: `csp_filters` mit `ridge` hat
+nach der Durchschnittsreferenz die konstante Richtung (1, …, 1) mit λ = 0 als Filter gewählt; ihr Merkmal war
+Rundungsrauschen (Notebook: Eigenwerte `[0.694 -0. 0.687 0.247]`). Die Funktion löst das Eigenwertproblem jetzt
+zweistufig (Weißung nur im Unterraum mit Varianz, dann Rotation) und liefert höchstens C − 1 Filter. Die
+Pipelines nutzen MNE-CSP; alle Ergebnisse sind unberührt. Neue Tests prüfen, dass (1, …, 1) nie Filter wird und
+dass die Lösung das verallgemeinerte Eigenwertproblem erfüllt.
+
+**A-18 README aus Vorlage.** Die Zahlen im README werden aus `results/*/full/summary.json` eingesetzt (lokale Vorlage
+und Skript unter `.local/`, nicht versioniert), damit README und Ergebnisdateien nicht auseinanderlaufen. Die
+Repository-URL `github.com/Ammxri/eeg-motor-imagery-decoder` (CI- und Colab-Badge) ist angenommen (PRD-Vorschlag);
+ändert sich der Name beim Anlegen, müssen README und Notebook-Zelle angepasst werden.
 
 **A-16 Optionale Notebooks.** `02_eegnet.ipynb` und `03_bci_iv_2a.ipynb` sind laut FR-15 optional und entfallen;
 beides läuft über dieselbe CLI (`--dataset bnci2014_001`) und steht im README.

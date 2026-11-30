@@ -21,7 +21,6 @@ tested and derived on a whiteboard:
 from __future__ import annotations
 
 import numpy as np
-import scipy.linalg
 from mne.decoding import CSP
 
 
@@ -71,7 +70,7 @@ def class_covariance(X: np.ndarray) -> np.ndarray:
 
 
 def csp_filters(
-    X: np.ndarray, y: np.ndarray, n_components: int = 4, ridge: float = 0.0
+    X: np.ndarray, y: np.ndarray, n_components: int = 4, tol: float = 1e-10
 ) -> tuple[np.ndarray, np.ndarray]:
     """Compute CSP filters by solving the generalised eigenvalue problem.
 
@@ -80,6 +79,16 @@ def csp_filters(
     or close to 0 separate the classes best, so they are taken alternately from
     both ends of the spectrum.
 
+    The problem is solved in two steps, which also works when Σ_1 + Σ_2 is
+    singular (rank C − 1 after the average reference):
+
+    1. Whitening: Σ_1 + Σ_2 = U D Uᵀ. Keep the r directions that carry variance
+       (D > tol · max D) and set P = U_r D_r^(−1/2), so that Pᵀ (Σ_1 + Σ_2) P = I.
+    2. Rotation: Pᵀ Σ_1 P = B Λ Bᵀ. The filters are W = P B, the eigenvalues Λ.
+
+    Directions without variance, such as (1, 1, …, 1) after the average
+    reference, never become filters.
+
     Parameters
     ----------
     X : ndarray, shape (n_epochs, C, T)
@@ -87,26 +96,24 @@ def csp_filters(
     y : ndarray, shape (n_epochs,)
         Labels 0 and 1.
     n_components : int
-        Number of filters to return.
-    ridge : float
-        Adds ``ridge · tr(Σ)/C`` to the diagonal of Σ_1 + Σ_2. Needed for real
-        EEG after the average reference: the channels then sum to zero, the
-        covariance has rank C − 1 and cannot be inverted without it.
+        Number of filters to return (at most the rank r).
+    tol : float
+        Relative threshold below which a direction counts as empty.
 
     Returns
     -------
     W : ndarray, shape (C, n_components)
-        Spatial filters as columns.
+        Spatial filters as columns, scaled so that wᵀ (Σ_1 + Σ_2) w = 1.
     eigenvalues : ndarray, shape (n_components,)
         λ of each returned filter.
     """
     sigma_1 = class_covariance(X[y == 0])
     sigma_2 = class_covariance(X[y == 1])
-    composite = sigma_1 + sigma_2
-    if ridge > 0:
-        n_channels = len(composite)
-        composite = composite + ridge * np.trace(composite) / n_channels * np.eye(n_channels)
-    eigenvalues, eigenvectors = scipy.linalg.eigh(sigma_1, composite)
+    variances, directions = np.linalg.eigh(sigma_1 + sigma_2)
+    keep = variances > tol * variances.max()
+    whitening = directions[:, keep] / np.sqrt(variances[keep])  # P, shape (C, r)
+    eigenvalues, rotation = np.linalg.eigh(whitening.T @ sigma_1 @ whitening)
+    eigenvectors = whitening @ rotation  # W = P B, shape (C, r)
     ascending = np.argsort(eigenvalues)
     alternating = np.empty_like(ascending)
     alternating[0::2] = ascending[::-1][: (len(ascending) + 1) // 2]

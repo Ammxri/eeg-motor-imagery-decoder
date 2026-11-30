@@ -1,0 +1,10 @@
+subject,model,fold,csp__n_components,csp__reg,svm__C,svm__kernel
+1,csp_svm,0,6,,10.0,linear
+2,csp_svm,0,4,,1.0,rbf
+3,csp_svm,0,4,,1.0,linear
+4,csp_svm,0,6,,0.1,linear
+5,csp_svm,0,6,,0.1,rbf
+6,csp_svm,0,4,,0.1,linear
+7,csp_svm,0,6,,0.1,rbf
+8,csp_svm,0,2,,0.1,linear
+9,csp_svm,0,4,,10.0,rbf

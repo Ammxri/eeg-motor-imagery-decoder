@@ -1,0 +1,258 @@
+{
+  "metadata": {
+    "dataset": "bnci2014_001",
+    "mode": "full",
+    "seed": 42,
+    "n_jobs": -1,
+    "timestamp_utc": "2026-11-30T06:40:44+00:00",
+    "git_revision": "cf9c254b0b2f8abda373a7a771bf19fd635d46af",
+    "platform": "Windows 11 (AMD64)",
+    "cpu_count": 16,
+    "command": "C:\\Users\\ammar\\Desktop\\Buisness\\Projekte\\eeg-motor-imagery-decoder\\src\\mi_decoder\\__main__.py run --dataset bnci2014_001 --mode full",
+    "packages": {
+      "python": "3.13.7",
+      "mi-decoder": "1.0.0",
+      "mne": "1.13.2",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.1.1",
+      "matplotlib": "3.11.2",
+      "torch": "2.15.0+cpu",
+      "braindecode": "2.1.0",
+      "skorch": "1.4.0",
+      "moabb": "1.7.2"
+    },
+    "eegnet": true
+  },
+  "n_subjects": 9,
+  "subjects": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "excluded_subjects": [],
+  "trials": {
+    "median_per_subject": 144,
+    "total_dropped": 0
+  },
+  "filter": [
+    "No data specified. Sanity checks related to the length of the signal relative to the filter order will be skipped.",
+    "Setting up band-pass filter from 8 - 30 Hz",
+    "FIR filter parameters",
+    "Designing a one-pass, zero-phase, non-causal bandpass filter:",
+    "Windowed time-domain design (firwin) method",
+    "Hamming window with 0.0194 passband ripple and 53 dB stopband attenuation",
+    "Lower passband edge: 8.00",
+    "Lower transition bandwidth: 2.00 Hz (-6 dB cutoff frequency: 7.00 Hz)",
+    "Upper passband edge: 30.00 Hz",
+    "Upper transition bandwidth: 7.50 Hz (-6 dB cutoff frequency: 33.75 Hz)",
+    "Filter length: 413 samples (1.652 s)"
+  ],
+  "metrics": {
+    "csp_lda": {
+      "accuracy": {
+        "mean": 0.7854938271604939,
+        "sd": 0.13368932350595067,
+        "median": 0.7708333333333334,
+        "min": 0.6041666666666666,
+        "max": 0.9513888888888888
+      },
+      "balanced_accuracy": {
+        "mean": 0.7854938271604939,
+        "sd": 0.1336893235059507,
+        "median": 0.7708333333333333,
+        "min": 0.6041666666666666,
+        "max": 0.9513888888888888
+      },
+      "kappa": {
+        "mean": 0.5709876543209877,
+        "sd": 0.26737864701190134,
+        "median": 0.5416666666666667,
+        "min": 0.20833333333333337,
+        "max": 0.9027777777777778
+      },
+      "roc_auc": {
+        "mean": 0.8557956104252401,
+        "sd": 0.13734300732834434,
+        "median": 0.8780864197530864,
+        "min": 0.6803626543209876,
+        "max": 0.9992283950617283
+      }
+    },
+    "csp_svm": {
+      "accuracy": {
+        "mean": 0.7608024691358025,
+        "sd": 0.14083322680006682,
+        "median": 0.7152777777777778,
+        "min": 0.5833333333333334,
+        "max": 0.9444444444444444
+      },
+      "balanced_accuracy": {
+        "mean": 0.7608024691358025,
+        "sd": 0.14083322680006682,
+        "median": 0.7152777777777777,
+        "min": 0.5833333333333334,
+        "max": 0.9444444444444444
+      },
+      "kappa": {
+        "mean": 0.5216049382716049,
+        "sd": 0.2816664536001337,
+        "median": 0.4305555555555556,
+        "min": 0.16666666666666663,
+        "max": 0.8888888888888888
+      },
+      "roc_auc": {
+        "mean": 0.8508230452674898,
+        "sd": 0.13313550047702727,
+        "median": 0.8408564814814815,
+        "min": 0.6984953703703703,
+        "max": 0.9986496913580247
+      }
+    },
+    "eegnet": {
+      "accuracy": {
+        "mean": 0.7337962962962963,
+        "sd": 0.1839294810854032,
+        "median": 0.6944444444444444,
+        "min": 0.5,
+        "max": 0.9583333333333334
+      },
+      "balanced_accuracy": {
+        "mean": 0.7337962962962963,
+        "sd": 0.1839294810854032,
+        "median": 0.6944444444444444,
+        "min": 0.5,
+        "max": 0.9583333333333334
+      },
+      "kappa": {
+        "mean": 0.46759259259259256,
+        "sd": 0.3678589621708063,
+        "median": 0.38888888888888884,
+        "min": 0.0,
+        "max": 0.9166666666666666
+      },
+      "roc_auc": {
+        "mean": 0.7809070644718793,
+        "sd": 0.19755475824628976,
+        "median": 0.7756558641975309,
+        "min": 0.4940200617283951,
+        "max": 0.9897762345679013
+      }
+    }
+  },
+  "group_vs_chance": {
+    "csp_lda": {
+      "n_subjects": 9,
+      "statistic": 45.0,
+      "pvalue": 0.001953125,
+      "chance": 0.5
+    },
+    "csp_svm": {
+      "n_subjects": 9,
+      "statistic": 45.0,
+      "pvalue": 0.001953125,
+      "chance": 0.5
+    },
+    "eegnet": {
+      "n_subjects": 9,
+      "statistic": 36.0,
+      "pvalue": 0.00390625,
+      "chance": 0.5
+    }
+  },
+  "permutation": {
+    "model": "csp_lda",
+    "n_permutations": 200,
+    "alpha": 0.05,
+    "n_significant": 9,
+    "fraction_significant": 1.0
+  },
+  "binomial_threshold": {
+    "n_trials": 144,
+    "alpha": 0.05,
+    "accuracy": 0.5763888888888888
+  },
+  "model_comparison": [
+    {
+      "model_a": "csp_lda",
+      "model_b": "csp_svm",
+      "n_subjects": 9,
+      "mean_difference": 0.024691358024691332,
+      "median_difference": 0.00694444444444442,
+      "n_first_better": 7,
+      "n_second_better": 1,
+      "statistic": 5.0,
+      "pvalue": 0.0703125
+    },
+    {
+      "model_a": "csp_lda",
+      "model_b": "eegnet",
+      "n_subjects": 9,
+      "mean_difference": 0.0516975308641975,
+      "median_difference": 0.01388888888888884,
+      "n_first_better": 6,
+      "n_second_better": 3,
+      "statistic": 13.0,
+      "pvalue": 0.28515625
+    },
+    {
+      "model_a": "csp_svm",
+      "model_b": "eegnet",
+      "n_subjects": 9,
+      "mean_difference": 0.027006172839506164,
+      "median_difference": 0.01388888888888884,
+      "n_first_better": 5,
+      "n_second_better": 4,
+      "statistic": 18.0,
+      "pvalue": 0.65234375
+    }
+  ],
+  "confusion": {
+    "csp_lda": [
+      [
+        444,
+        204
+      ],
+      [
+        74,
+        574
+      ]
+    ],
+    "csp_svm": [
+      [
+        419,
+        229
+      ],
+      [
+        81,
+        567
+      ]
+    ],
+    "eegnet": [
+      [
+        511,
+        137
+      ],
+      [
+        208,
+        440
+      ]
+    ]
+  },
+  "eegnet_training": {
+    "n_fits": 9,
+    "best_epoch_median": 33.0,
+    "epochs_run_median": 63.0
+  },
+  "runtime_seconds": {
+    "subjects": 253.2,
+    "total": 395.2
+  }
+}
