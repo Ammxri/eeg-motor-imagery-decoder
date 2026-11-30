@@ -32,7 +32,7 @@ Stand: 30.11.2026.
 |---|---|---|
 | NFR-01 Pins + Lock, Seeds, zwei Läufe identisch | erfüllt | `requirements*.lock` (A-03); LDA/SVM: wiederholter quick-Lauf identisch; EEGNet identisch auf derselben Maschine, Toleranz ± 0,02 (A-13) |
 | NFR-02 Laufzeit quick ≤ 10/20 min, full gemessen | erfüllt | quick inkl. EEGNet 4,0 min (frischer Klon); full A 42,8 min, B 6,6 min; `summary.json` → `runtime_seconds`; README |
-| NFR-03 Windows, Linux/macOS, Colab | teilweise | Windows 11 verifiziert (Entwicklung, Tests, Läufe, frischer Klon); Linux über GitHub Actions (Ubuntu) verifiziert; macOS und Colab nicht verifiziert (AK-09) |
+| NFR-03 Windows, Linux/macOS, Colab | teilweise | Windows 11 verifiziert (Entwicklung, Tests, Läufe, frischer Klon); Linux über GitHub Actions (Ubuntu) verifiziert; Colab verifiziert (AK-09); macOS nicht verifiziert |
 | NFR-04 src-Layout, Type Hints, NumPy-Docstrings, ruff | erfüllt | `ruff check` und `ruff format --check` grün |
 | NFR-05 pytest, synthetische Unit-Tests, Leakage-Test, Integrationstest, Coverage ≥ 80 % | erfüllt | 57 Tests grün, Coverage 97,5 % (FORTSCHRITT.md) |
 | NFR-06 CI bei Push/PR, Datencache, Badge | erfüllt | `.github/workflows/ci.yml`; Läufe auf `main` und `dev` grün, Badge „passing“ im README |
@@ -70,6 +70,6 @@ Stand: 30.11.2026.
 | AK-06 README rendert auf GitHub | erfüllt | geprüft am 30.11.2026 (FORTSCHRITT.md) |
 | AK-07 PDF-Guide baut mit einem Befehl | privat erfüllt | |
 | AK-08 Nachbau-Pfad aus leerem Ordner | privat erfüllt | alle Tags dateigleich, quick-Lauf im Nachbau identisch |
-| AK-09 Windows/PowerShell und Colab Schnellstart | teilweise | Windows hier durchgespielt; Colab manuell |
+| AK-09 Windows/PowerShell und Colab Schnellstart | erfüllt | Windows (frischer Klon) und Colab (alle Zellen fehlerfrei) durchgespielt am 30.11.2026 |
 | AK-10 keine Rohdaten, keine Datei > 5 MB, Lizenzen | erfüllt | `git ls-files` |
 | AK-11 Matrix vollständig | erfüllt | diese Datei |

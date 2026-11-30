@@ -58,7 +58,7 @@ Notebook 01 mit nbclient ausgeführt, ohne Fehlerausgaben.
 | AK-06 | erfüllt | README auf github.com geprüft: CI-Badge „passing“, Tabellen, drei Abbildungen geladen, Mermaid-Diagramm gerendert, „Cite this repository“ aus CITATION.cff |
 | AK-07 | privat erfüllt | Guide-PDF baut mit einem Befehl (rund 215 Seiten), alle Kapitel nach Schablone, Zahlen aus den Ergebnisdateien, 0 Lücken |
 | AK-08 | privat erfüllt | Nachbau aus leerem Ordner: alle Tags `step-01` … `step-10` dateigleich; quick-Lauf im Nachbau identisch (Abweichung 0,0000) |
-| AK-09 | teilweise | Windows/PowerShell-Schnellstart durchgespielt (AK-01); Colab und macOS manuell |
+| AK-09 | erfüllt (macOS nicht geprüft) | Windows/PowerShell-Schnellstart durchgespielt (AK-01). Colab am 30.11.2026 über den Badge geöffnet (Konto des Projektverantwortlichen), „Alle ausführen“: alle Zellen ohne Fehler, ca. 10 min; Referenz 0,9222; CSP + LDA 0,600 (lokal 0,604), CSP + SVM 0,591 (gleich). Die kleine Abweichung kommt von den aktuellen Paketversionen in Colab (Installation ohne Lock-Datei); exakt reproduzierbar ist der Lauf mit `requirements.lock` |
 | AK-10 | erfüllt | 102 versionierte Dateien, keine Rohdaten, größte Datei 0,3 MB; Lizenzen und Zitationen im README und in `CITATION.cff` |
 | AK-11 | erfüllt | `ANFORDERUNGEN.md` |
 
@@ -73,6 +73,4 @@ Nach Anmeldung des Projektverantwortlichen im Browser gesetzt: Repo-Beschreibung
 `motor-imagery`, `mne-python`, `csp`, `eegnet` und Release „v1.0.0 – Motor-imagery EEG decoder“ aus dem Tag `v1.0.0`
 (Ergebnistabelle, Reproduktion, Datenzitationen; ohne Anhang, Guide privat nach D-01).
 
-### Manuelle Schritte (Projektverantwortlicher)
-
-1. Colab-Badge einmal durchklicken und „Laufzeit → Alle ausführen“ starten (AK-09; braucht ein Google-Konto).
+Colab-Test durchgeführt (siehe AK-09). Offene manuelle Schritte: keine. Nicht geprüft bleibt nur macOS.
