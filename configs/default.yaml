@@ -1,0 +1,80 @@
+# Default configuration for mi_decoder.
+# Every number that influences a result lives here, not in the code.
+
+seed: 42            # global seed for random, NumPy and PyTorch
+n_jobs: -1          # parallel subjects (-1 = all CPU cores)
+results_dir: results
+
+datasets:
+  physionet:                      # PhysioNet EEGMMIDB (Schalk et al. 2004)
+    n_subjects: 109
+    quick_subjects: [1, 2, 3, 4, 5]
+    runs: [4, 8, 12]              # imagined left vs. right fist (see docs/umsetzung/ENTSCHEIDUNGEN.md)
+    sessions: []                  # one recording day only
+    event_map: {T1: left, T2: right}
+    expected_sfreq: 160.0
+    n_eeg_channels: 64
+    min_trials_per_class: 15
+    classification_window: [1.0, 2.0]   # seconds after the cue
+    evaluation: cv                # stratified k-fold within each subject
+  bnci2014_001:                   # BCI Competition IV 2a (Tangermann et al. 2012)
+    n_subjects: 9
+    quick_subjects: [1, 2, 3]
+    runs: []
+    sessions: ["0train", "1test"] # train on day 1, test on day 2
+    event_map: {left_hand: left, right_hand: right}
+    expected_sfreq: 250.0
+    n_eeg_channels: 22
+    min_trials_per_class: 50
+    classification_window: [0.5, 2.5]
+    evaluation: session
+
+preprocessing:
+  reference: average
+  l_freq: 8.0                     # Hz, lower edge of the mu band
+  h_freq: 30.0                    # Hz, upper edge of the beta band
+  fir_design: firwin
+  skip_by_annotation: edge        # do not filter across run boundaries
+  display_window: [-1.0, 4.0]     # seconds around the cue, for plots
+
+csp:
+  n_components: 4                 # fixed value for the CSP + LDA baseline
+  reg: null
+  grid_n_components: [2, 4, 6]    # searched for CSP + SVM
+  grid_reg: [null, ledoit_wolf]
+
+svm:
+  kernels: [linear, rbf]
+  C: [0.1, 1.0, 10.0]
+  inner_folds: 5
+
+evaluation:
+  outer_folds: 5
+  random_state: 42
+  n_permutations_quick: 20
+  n_permutations_full: 200
+  alpha: 0.05
+  sliding_window: 0.5             # seconds, accuracy over time
+  sliding_step: 0.1
+
+eegnet:
+  enabled: true
+  max_epochs: 300
+  patience: 30                    # early stopping on the validation loss
+  batch_size: 16
+  learning_rate: 0.001
+  weight_decay: 0.0
+  valid_fraction: 0.2             # taken from the training fold only
+  drop_prob: 0.25
+
+reference:                        # official MNE CSP example (plausibility check)
+  subject: 1
+  runs: [6, 10, 14]               # imagined hands vs. feet
+  l_freq: 7.0
+  h_freq: 30.0
+  n_components: 4
+  n_splits: 10
+  test_size: 0.2
+  random_state: 103
+  expected_accuracy: 0.922
+  tolerance: 0.05

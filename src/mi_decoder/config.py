@@ -1,0 +1,262 @@
+"""Load and validate the YAML configuration.
+
+All parameters that influence a result are read from ``configs/default.yaml``.
+The dataclasses below mirror the sections of that file one to one, so a typo in
+the YAML file raises an error instead of being silently ignored.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, fields
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+#: Repository root (works for the editable install used in this project).
+REPO_ROOT = Path(__file__).resolve().parents[2]
+#: Default configuration file.
+DEFAULT_CONFIG = REPO_ROOT / "configs" / "default.yaml"
+
+MODES = ("quick", "full")
+
+
+@dataclass(frozen=True)
+class DatasetConfig:
+    """Settings that differ between the two datasets."""
+
+    name: str
+    n_subjects: int
+    quick_subjects: tuple[int, ...]
+    runs: tuple[int, ...]
+    sessions: tuple[str, ...]
+    event_map: dict[str, str]
+    expected_sfreq: float
+    n_eeg_channels: int
+    min_trials_per_class: int
+    classification_window: tuple[float, float]
+    evaluation: str
+
+    def subjects(self, mode: str) -> list[int]:
+        """Return the subject IDs for a run mode.
+
+        Parameters
+        ----------
+        mode : {"quick", "full"}
+            ``quick`` uses a handful of subjects, ``full`` uses all of them.
+
+        Returns
+        -------
+        list of int
+            Subject IDs (1-based, as in the original datasets).
+        """
+        _check_mode(mode)
+        if mode == "quick":
+            return list(self.quick_subjects)
+        return list(range(1, self.n_subjects + 1))
+
+
+@dataclass(frozen=True)
+class PreprocessingConfig:
+    """Re-referencing, band-pass filter and epoch window."""
+
+    reference: str = "average"
+    l_freq: float = 8.0
+    h_freq: float = 30.0
+    fir_design: str = "firwin"
+    skip_by_annotation: str = "edge"
+    display_window: tuple[float, float] = (-1.0, 4.0)
+
+
+@dataclass(frozen=True)
+class CSPConfig:
+    """Common Spatial Patterns: fixed baseline values and the search grid."""
+
+    n_components: int = 4
+    reg: str | None = None
+    grid_n_components: tuple[int, ...] = (2, 4, 6)
+    grid_reg: tuple[str | None, ...] = (None, "ledoit_wolf")
+
+
+@dataclass(frozen=True)
+class SVMConfig:
+    """Support vector machine search grid."""
+
+    kernels: tuple[str, ...] = ("linear", "rbf")
+    C: tuple[float, ...] = (0.1, 1.0, 10.0)
+    inner_folds: int = 5
+
+
+@dataclass(frozen=True)
+class EvaluationConfig:
+    """Cross-validation, permutation test and time-resolved decoding."""
+
+    outer_folds: int = 5
+    random_state: int = 42
+    n_permutations_quick: int = 20
+    n_permutations_full: int = 200
+    alpha: float = 0.05
+    sliding_window: float = 0.5
+    sliding_step: float = 0.1
+
+    def n_permutations(self, mode: str) -> int:
+        """Return the number of label permutations for a run mode."""
+        _check_mode(mode)
+        return self.n_permutations_quick if mode == "quick" else self.n_permutations_full
+
+
+@dataclass(frozen=True)
+class EEGNetConfig:
+    """Training settings for EEGNet."""
+
+    enabled: bool = True
+    max_epochs: int = 300
+    patience: int = 30
+    batch_size: int = 16
+    learning_rate: float = 1e-3
+    weight_decay: float = 0.0
+    valid_fraction: float = 0.2
+    drop_prob: float = 0.25
+
+
+@dataclass(frozen=True)
+class ReferenceConfig:
+    """Reproduction of the official MNE CSP example (plausibility check)."""
+
+    subject: int = 1
+    runs: tuple[int, ...] = (6, 10, 14)
+    l_freq: float = 7.0
+    h_freq: float = 30.0
+    n_components: int = 4
+    n_splits: int = 10
+    test_size: float = 0.2
+    random_state: int = 103
+    expected_accuracy: float = 0.922
+    tolerance: float = 0.05
+
+
+@dataclass(frozen=True)
+class Config:
+    """The complete configuration."""
+
+    seed: int
+    n_jobs: int
+    results_dir: Path
+    datasets: dict[str, DatasetConfig]
+    preprocessing: PreprocessingConfig
+    csp: CSPConfig
+    svm: SVMConfig
+    evaluation: EvaluationConfig
+    eegnet: EEGNetConfig
+    reference: ReferenceConfig
+
+    def dataset(self, name: str) -> DatasetConfig:
+        """Return the settings of one dataset or raise a helpful error."""
+        if name not in self.datasets:
+            raise ValueError(f"Unknown dataset {name!r}; choose one of {sorted(self.datasets)}")
+        return self.datasets[name]
+
+
+def _check_mode(mode: str) -> None:
+    if mode not in MODES:
+        raise ValueError(f"Unknown mode {mode!r}; choose one of {MODES}")
+
+
+def _to_tuple(value: Any) -> Any:
+    """YAML gives lists; frozen dataclasses store tuples."""
+    return tuple(value) if isinstance(value, list) else value
+
+
+def _section(cls: type, raw: dict[str, Any] | None, **extra: Any) -> Any:
+    """Build one dataclass from a YAML mapping and reject unknown keys."""
+    raw = dict(raw or {})
+    known = {f.name for f in fields(cls)}
+    unknown = sorted(set(raw) - known)
+    if unknown:
+        raise ValueError(f"Unknown keys in section {cls.__name__}: {unknown}")
+    return cls(**{key: _to_tuple(value) for key, value in raw.items()}, **extra)
+
+
+def _validate(cfg: Config) -> None:
+    pre = cfg.preprocessing
+    if not 0 < pre.l_freq < pre.h_freq:
+        raise ValueError(f"Need 0 < l_freq < h_freq, got {pre.l_freq} and {pre.h_freq}")
+    if pre.reference != "average":
+        raise ValueError("Only the average reference is implemented")
+    tmin, tmax = pre.display_window
+    for ds in cfg.datasets.values():
+        start, stop = ds.classification_window
+        if not tmin <= start < stop <= tmax:
+            raise ValueError(
+                f"{ds.name}: classification window {ds.classification_window} must lie "
+                f"inside the display window {pre.display_window}"
+            )
+        if ds.evaluation not in ("cv", "session"):
+            raise ValueError(f"{ds.name}: evaluation must be 'cv' or 'session'")
+        if ds.evaluation == "session" and len(ds.sessions) != 2:
+            raise ValueError(f"{ds.name}: session evaluation needs exactly two sessions")
+        if sorted(set(ds.event_map.values())) != ["left", "right"]:
+            raise ValueError(f"{ds.name}: event_map must map onto 'left' and 'right'")
+    if not 0 < cfg.eegnet.valid_fraction < 1:
+        raise ValueError("eegnet.valid_fraction must lie between 0 and 1")
+
+
+def load_config(path: str | Path | None = None) -> Config:
+    """Read and validate a YAML configuration file.
+
+    Parameters
+    ----------
+    path : str | Path | None
+        YAML file. ``None`` uses ``configs/default.yaml`` of this repository.
+
+    Returns
+    -------
+    Config
+        Validated, immutable configuration.
+
+    Raises
+    ------
+    ValueError
+        If a key is unknown or a value is inconsistent.
+    """
+    path = Path(path) if path is not None else DEFAULT_CONFIG
+    with path.open(encoding="utf-8") as fh:
+        raw = yaml.safe_load(fh)
+
+    top_level = {
+        "seed",
+        "n_jobs",
+        "results_dir",
+        "datasets",
+        "preprocessing",
+        "csp",
+        "svm",
+        "evaluation",
+        "eegnet",
+        "reference",
+    }
+    unknown = sorted(set(raw) - top_level)
+    if unknown:
+        raise ValueError(f"Unknown top-level keys: {unknown}")
+
+    results_dir = Path(raw.get("results_dir", "results"))
+    if not results_dir.is_absolute():
+        results_dir = REPO_ROOT / results_dir
+
+    cfg = Config(
+        seed=int(raw.get("seed", 42)),
+        n_jobs=int(raw.get("n_jobs", -1)),
+        results_dir=results_dir,
+        datasets={
+            name: _section(DatasetConfig, values, name=name)
+            for name, values in raw["datasets"].items()
+        },
+        preprocessing=_section(PreprocessingConfig, raw.get("preprocessing")),
+        csp=_section(CSPConfig, raw.get("csp")),
+        svm=_section(SVMConfig, raw.get("svm")),
+        evaluation=_section(EvaluationConfig, raw.get("evaluation")),
+        eegnet=_section(EEGNetConfig, raw.get("eegnet")),
+        reference=_section(ReferenceConfig, raw.get("reference")),
+    )
+    _validate(cfg)
+    return cfg

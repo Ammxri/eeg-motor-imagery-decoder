@@ -1,0 +1,80 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mi-decoder"
+version = "1.0.0"
+description = "Motor-imagery EEG decoding (left vs. right hand) with MNE-Python, CSP + LDA/SVM and EEGNet, evaluated honestly."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "Ammar Ahad" }]
+keywords = ["eeg", "bci", "motor-imagery", "mne-python", "csp", "eegnet"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+dependencies = [
+    "mne>=1.13",
+    "numpy>=2.0",
+    "scipy>=1.14",
+    "scikit-learn>=1.6",
+    "pandas>=2.2",
+    "matplotlib>=3.9",
+    "pyyaml>=6.0",
+    "torch>=2.6",
+    "braindecode>=2.0",
+    "moabb>=1.7",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-cov>=6.0",
+    "ruff>=0.8",
+    "nbclient>=0.10",
+    "nbformat>=5.10",
+    "nbmake>=1.5",
+    "ipykernel>=6.29",
+]
+
+[project.scripts]
+mi-decoder = "mi_decoder.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mi_decoder"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-include = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "NPY", "D"]
+ignore = ["D105", "D107"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+"notebooks/*" = ["D", "E402", "E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "data: needs the PhysioNet EEGMMIDB download (one subject)",
+    "slow: takes more than a few seconds",
+]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.coverage.run]
+source = ["mi_decoder"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
