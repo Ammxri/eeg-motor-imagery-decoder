@@ -25,7 +25,7 @@ import scipy.linalg
 from mne.decoding import CSP
 
 
-def make_csp(n_components: int = 4, reg: str | float | None = None) -> CSP:
+def make_csp(n_components: int = 4, reg: str | float | None = None, rank: int | None = None) -> CSP:
     """Create MNE's CSP transformer with log-variance features.
 
     Parameters
@@ -34,13 +34,22 @@ def make_csp(n_components: int = 4, reg: str | float | None = None) -> CSP:
         Number of spatial filters (and features) to keep.
     reg : str | float | None
         Covariance regularisation, e.g. ``None`` or ``"ledoit_wolf"``.
+    rank : int | None
+        Rank of the data, e.g. C − 1 after the average reference. ``None`` lets
+        MNE estimate it, which costs an SVD in every fit (about 2/3 of the time).
 
     Returns
     -------
     mne.decoding.CSP
         Unfitted transformer: ``(n_epochs, C, T)`` → ``(n_epochs, n_components)``.
     """
-    return CSP(n_components=n_components, reg=reg, log=True, norm_trace=False)
+    return CSP(
+        n_components=n_components,
+        reg=reg,
+        log=True,
+        norm_trace=False,
+        rank=None if rank is None else {"eeg": rank},
+    )
 
 
 def class_covariance(X: np.ndarray) -> np.ndarray:

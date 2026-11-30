@@ -32,7 +32,9 @@ from mi_decoder.config import CSPConfig, EEGNetConfig, SVMConfig
 from mi_decoder.features import make_csp
 
 
-def make_lda_pipeline(n_components: int = 4, reg: str | None = None) -> Pipeline:
+def make_lda_pipeline(
+    n_components: int = 4, reg: str | None = None, rank: int | None = None
+) -> Pipeline:
     """CSP + linear discriminant analysis (baseline).
 
     Parameters
@@ -41,17 +43,25 @@ def make_lda_pipeline(n_components: int = 4, reg: str | None = None) -> Pipeline
         Number of CSP filters.
     reg : str | None
         CSP covariance regularisation.
+    rank : int | None
+        Data rank passed to CSP (C − 1 after the average reference).
 
     Returns
     -------
     sklearn.pipeline.Pipeline
         Steps ``csp`` → ``lda``.
     """
-    return Pipeline([("csp", make_csp(n_components, reg)), ("lda", LinearDiscriminantAnalysis())])
+    return Pipeline(
+        [("csp", make_csp(n_components, reg, rank)), ("lda", LinearDiscriminantAnalysis())]
+    )
 
 
 def make_svm_pipeline(
-    n_components: int = 4, reg: str | None = None, kernel: str = "linear", C: float = 1.0
+    n_components: int = 4,
+    reg: str | None = None,
+    kernel: str = "linear",
+    C: float = 1.0,
+    rank: int | None = None,
 ) -> Pipeline:
     """CSP + StandardScaler + support vector machine.
 
@@ -68,6 +78,8 @@ def make_svm_pipeline(
         SVM kernel.
     C : float
         Penalty for training errors; small C = wide margin, more regularisation.
+    rank : int | None
+        Data rank passed to CSP.
 
     Returns
     -------
@@ -76,7 +88,7 @@ def make_svm_pipeline(
     """
     return Pipeline(
         [
-            ("csp", make_csp(n_components, reg)),
+            ("csp", make_csp(n_components, reg, rank)),
             ("scaler", StandardScaler()),
             ("svm", SVC(kernel=kernel, C=C)),
         ]
@@ -93,7 +105,9 @@ def svm_param_grid(csp: CSPConfig, svm: SVMConfig) -> dict[str, list[Any]]:
     }
 
 
-def make_nested_svm(csp: CSPConfig, svm: SVMConfig, random_state: int) -> GridSearchCV:
+def make_nested_svm(
+    csp: CSPConfig, svm: SVMConfig, random_state: int, rank: int | None = None
+) -> GridSearchCV:
     """CSP + SVM whose hyperparameters are chosen on the training data only.
 
     Used as an estimator inside the outer cross-validation, this gives nested
@@ -106,6 +120,8 @@ def make_nested_svm(csp: CSPConfig, svm: SVMConfig, random_state: int) -> GridSe
         Grids for the CSP and the SVM.
     random_state : int
         Seed of the inner fold shuffling.
+    rank : int | None
+        Data rank passed to CSP.
 
     Returns
     -------
@@ -114,7 +130,7 @@ def make_nested_svm(csp: CSPConfig, svm: SVMConfig, random_state: int) -> GridSe
     """
     inner_cv = StratifiedKFold(svm.inner_folds, shuffle=True, random_state=random_state)
     return GridSearchCV(
-        make_svm_pipeline(),
+        make_svm_pipeline(rank=rank),
         svm_param_grid(csp, svm),
         cv=inner_cv,
         scoring="accuracy",
@@ -184,10 +200,10 @@ def make_eegnet(
 
 
 def build_classical_models(
-    csp: CSPConfig, svm: SVMConfig, random_state: int
+    csp: CSPConfig, svm: SVMConfig, random_state: int, rank: int | None = None
 ) -> dict[str, BaseEstimator]:
     """Return the unfitted baseline and main model, keyed by their report names."""
     return {
-        "csp_lda": make_lda_pipeline(csp.n_components, csp.reg),
-        "csp_svm": make_nested_svm(csp, svm, random_state),
+        "csp_lda": make_lda_pipeline(csp.n_components, csp.reg, rank),
+        "csp_svm": make_nested_svm(csp, svm, random_state, rank),
     }

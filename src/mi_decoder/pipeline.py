@@ -88,7 +88,8 @@ def build_models(
     cfg: Config, X: np.ndarray, sfreq: float, *, eegnet: bool
 ) -> dict[str, BaseEstimator]:
     """All models of this run; every model gets the same epochs and folds."""
-    built = build_classical_models(cfg.csp, cfg.svm, cfg.evaluation.random_state)
+    rank = X.shape[1] - 1  # the average reference removes exactly one dimension
+    built = build_classical_models(cfg.csp, cfg.svm, cfg.evaluation.random_state, rank)
     if eegnet:
         torch.set_num_threads(1)  # one thread per worker: faster in parallel, reproducible
         built["eegnet"] = make_eegnet(
@@ -203,8 +204,9 @@ def process_subject(
         set_seeds(cfg.seed)  # same start for every model, independent of model order
         outcome.results[name] = cross_validate_model(estimator, X, y, cv)
 
+    baseline = make_lda_pipeline(cfg.csp.n_components, cfg.csp.reg, rank=X.shape[1] - 1)
     outcome.permutation = permutation_test(
-        make_lda_pipeline(cfg.csp.n_components, cfg.csp.reg),
+        baseline,
         X,
         y,
         cv,
@@ -214,7 +216,7 @@ def process_subject(
     X_full, _, _ = _stack_sessions(epochs, cfg.preprocessing.display_window)
     times = next(iter(epochs.values())).times
     outcome.sliding = sliding_window_accuracy(
-        make_lda_pipeline(cfg.csp.n_components, cfg.csp.reg),
+        baseline,
         X_full,
         y,
         times,
