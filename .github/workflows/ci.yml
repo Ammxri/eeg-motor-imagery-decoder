@@ -43,3 +43,5 @@ jobs:
           pip install -e . --no-deps
       - name: Tests with coverage
         run: pytest --cov --cov-report=term --cov-fail-under=80
+      - name: Notebook runs top to bottom (quick mode)
+        run: pytest --nbmake --nbmake-timeout=1800 notebooks/01_mi_decoding.ipynb
