@@ -38,20 +38,29 @@ def test_filters_are_taken_from_both_ends(mi_arrays):
     assert np.all((eigenvalues >= 0) & (eigenvalues <= 1))
 
 
-def test_ridge_handles_average_referenced_data(mi_arrays):
+def test_average_referenced_data_has_no_null_filter(mi_arrays):
     X, y, _ = mi_arrays
     X = X - X.mean(axis=1, keepdims=True)  # average reference → covariance of rank C − 1
-    # Without the ridge the problem is ill-posed: SciPy either refuses or returns a
-    # meaningless eigenvalue outside [0, 1] for the null direction (1, 1, …, 1).
-    try:
-        _, broken = features.csp_filters(X, y, n_components=8)
-        assert np.any((broken < 0) | (broken > 1))
-    except np.linalg.LinAlgError:
-        pass
-    W, eigenvalues = features.csp_filters(X, y, n_components=8, ridge=1e-6)
-    assert W.shape == (8, 8)
-    assert np.all((eigenvalues > -1e-6) & (eigenvalues < 1 + 1e-6))
+    W, eigenvalues = features.csp_filters(X, y, n_components=8)
+    assert W.shape == (8, 7)  # only C − 1 directions carry variance
+    np.testing.assert_allclose(W.T @ np.ones(8), 0, atol=1e-8)  # (1, …, 1) is never a filter
+    assert np.all((eigenvalues > -1e-9) & (eigenvalues < 1 + 1e-9))
     assert eigenvalues[0] > 0.8
+    f = features.log_variance_features(X, W[:, :2])
+    assert np.all(np.isfinite(f)) and f.std(axis=0).min() > 0.1  # no rounding-noise feature
+
+
+def test_two_step_solution_matches_the_generalised_eigenproblem(mi_arrays):
+    import scipy.linalg
+
+    X, y, _ = mi_arrays
+    W, eigenvalues = features.csp_filters(X, y, n_components=8)
+    sigma_1 = features.class_covariance(X[y == 0])
+    composite = sigma_1 + features.class_covariance(X[y == 1])
+    np.testing.assert_allclose(sigma_1 @ W, composite @ W * eigenvalues, atol=1e-10)
+    np.testing.assert_allclose(W.T @ composite @ W, np.eye(8), atol=1e-10)
+    reference = np.sort(scipy.linalg.eigh(sigma_1, composite, eigvals_only=True))
+    np.testing.assert_allclose(np.sort(eigenvalues), reference, atol=1e-10)
 
 
 def test_log_variance_features_separate_the_classes(mi_arrays):
