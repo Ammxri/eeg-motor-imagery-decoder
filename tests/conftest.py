@@ -36,3 +36,44 @@ def make_raw(
 @pytest.fixture
 def raw_factory():
     return make_raw
+
+
+def make_mi_arrays(
+    n_per_class: int = 30,
+    n_channels: int = 8,
+    n_times: int = 160,
+    strength: float = 3.0,
+    seed: int = 0,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Epochs with a built-in variance difference, like left vs. right motor imagery.
+
+    Two hidden sources project onto the channels through fixed patterns. In
+    class 0 source A is ``strength`` times stronger than source B, in class 1
+    the other way round (think of ERD over the left vs. the right hemisphere).
+
+    Returns
+    -------
+    X : ndarray, shape (2 * n_per_class, n_channels, n_times)
+    y : ndarray, shape (2 * n_per_class,)
+    patterns : ndarray, shape (n_channels, 2)
+        Columns: scalp patterns of source A and source B.
+    """
+    rng = np.random.default_rng(seed)
+    patterns = rng.standard_normal((n_channels, 2))
+    patterns /= np.linalg.norm(patterns, axis=0)
+    X, y = [], []
+    for label in (0, 1):
+        amp_a, amp_b = (strength, 1.0) if label == 0 else (1.0, strength)
+        for _ in range(n_per_class):
+            sources = rng.standard_normal((2, n_times)) * np.array([[amp_a], [amp_b]])
+            noise = 0.5 * rng.standard_normal((n_channels, n_times))
+            X.append(patterns @ sources + noise)
+            y.append(label)
+    X, y = np.array(X), np.array(y)
+    order = rng.permutation(len(y))
+    return X[order], y[order], patterns
+
+
+@pytest.fixture
+def mi_arrays():
+    return make_mi_arrays()
