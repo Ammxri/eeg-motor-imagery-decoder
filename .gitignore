@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+.ipynb_checkpoints/
+
+# Raw data and model artefacts never go into the repository
+mne_data/
+data/
+*.edf
+*.fif
+*.mat
+*.gdf
+checkpoints/
+*.pt
+*.pth
+*.pkl
+*.joblib
+
+# Local and private files
+.local/
+.env
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
