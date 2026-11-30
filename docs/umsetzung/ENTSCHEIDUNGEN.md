@@ -66,8 +66,10 @@ von CLI und Notebook aufgerufen). So bleibt `__main__.py` eine dünne CLI und ke
 **A-08 Klassifikationsfenster Datensatz B: 0,5–2,5 s.** Der Default 1,0–2,0 s gilt für Datensatz A. Für BCI IV 2a
 ist 0,5–2,5 s nach dem Cue der übliche Ausschnitt (u. a. Lawhern et al. 2018). Beide Werte stehen in der Config.
 
-**A-09 Montage.** Die eigene Pipeline setzt `standard_1005` (FR-01). Die Referenz-Reproduktion nutzt denselben
-Lader; das offizielle Beispiel setzt `spherical_1005`. Die Montage wirkt nur auf Topomaps, nicht auf die Zahlen.
+**A-09 Montage.** FR-01 verlangt `standard_1005`. MNE 1.13 meldet dafür eine `FutureWarning`: der Name ist
+veraltet, entfällt in MNE 1.14 und heißt jetzt `colin27_1005` (dieselben Positionen). Der Code nutzt deshalb
+`colin27_1005`. Die Referenz-Reproduktion nutzt denselben Lader; das offizielle Beispiel setzt `spherical_1005`.
+Die Montage wirkt nur auf Topomaps, nicht auf die Zahlen.
 
 **A-10 Git.** Arbeitszweig `dev`, je Schritt ein Feature-Branch `feat/step-NN-…` mit Conventional Commits, Merge mit
 `--no-ff` nach `dev` und Tag `step-NN` auf dem Merge. `main` erhält den Stand erst zur Abnahme. Kein Push ohne
