@@ -80,3 +80,26 @@ doi:10.1038/s44360-026-00096-z). README nennt diese und die klassische Goldberge
 (doi:10.13026/C28G6P) und Schalk et al. 2004 (BCI2000).
 
 **A-12 Docker (Could) nicht gebaut.** Drei Basen (Windows, Linux/macOS, Colab) decken NFR-03 ab.
+
+**A-13 EEGNet-Einstellungen.** `braindecode.models.EEGNet` (2.1.0; den Alias `EEGNetv4` gibt es dort nicht mehr)
+mit den Voreinstellungen des Artikels (F1 = 8, D = 2, Dropout 0,25). Einzige Anpassung: die zeitliche Kernellänge
+deckt wie im Artikel eine halbe Sekunde ab (`sfreq // 2`: 80 Samples bei 160 Hz, 125 bei 250 Hz; im Artikel 64 bei
+128 Hz). Training mit AdamW (lr 0,001), Batch 16, höchstens 300 Epochen, Early Stopping (Geduld 30) auf dem
+Validierungsverlust, Validierung 20 % stratifiziert aus dem äußeren Trainingsfold. Eingabe in µV als float32.
+Ein Torch-Thread je Worker. Zwei Läufe auf derselben Maschine liefern identische EEGNet-Zahlen (geprüft an
+Proband 1 und 2); zwischen Betriebssystemen sind kleine Abweichungen möglich, Toleranz für EEGNet ± 0,02.
+
+**A-14 Zeitbezug in Datensatz B geprüft.** MOABB 1.7.2 legt die Klassen-Annotationen von BNCI2014_001 auf den
+Cue: Der Stim-Kanal markiert den Trial-Beginn (z. B. 1,0 s), die Annotation liegt 2 s später (3,0 s). Ein erster
+Entwurf verschob die Annotationen um weitere 2 s (aus `interval = [2, 6]` geschlossen). Das Decoding über die
+Zeit hat den Fehler gezeigt: höchste Genauigkeit *vor* dem vermeintlichen Cue. Ohne Verschiebung liegt die
+Genauigkeit vor dem Cue bei 0,5 und steigt danach (Proband 3: 0,49 → 0,92). Der Lader nutzt die Annotationen
+unverändert; t = 0 ist in beiden Datensätzen der Cue.
+
+**A-15 CSP-Rang explizit.** Nach der Durchschnittsreferenz hat jede Epoche den Rang C − 1. MNE schätzt den Rang sonst
+in jedem CSP-Fit per SVD (rund zwei Drittel der Rechenzeit). Die Pipeline übergibt `rank = C − 1`; die Merkmale sind
+identisch (Test `test_explicit_rank_gives_the_same_features`, Proband 2: gleiche Accuracy). Die
+Referenz-Reproduktion (FR-02) bleibt wörtlich beim Beispiel und schätzt den Rang selbst.
+
+**A-16 Optionale Notebooks.** `02_eegnet.ipynb` und `03_bci_iv_2a.ipynb` sind laut FR-15 optional und entfallen;
+beides läuft über dieselbe CLI (`--dataset bnci2014_001`) und steht im README.

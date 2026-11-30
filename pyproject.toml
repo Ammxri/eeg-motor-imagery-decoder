@@ -68,6 +68,7 @@ testpaths = ["tests"]
 markers = [
     "data: needs the PhysioNet EEGMMIDB download (one subject)",
     "slow: takes more than a few seconds",
+    "bnci: needs the BNCI2014_001 download (MOABB); not run in CI",
 ]
 filterwarnings = ["ignore::DeprecationWarning"]
 

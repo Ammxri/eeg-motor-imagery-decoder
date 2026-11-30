@@ -165,7 +165,7 @@ def plot_subject_accuracies(
     ax.axhline(
         threshold, color="#d62728", lw=1, ls=":", label=f"binomial p < {alpha:g} ({threshold:.2f})"
     )
-    ax.set(ylim=(0.3, 1.0), xlim=(-0.6, len(data) - 0.4), ylabel="Accuracy (5-fold CV)")
+    ax.set(ylim=(0.3, 1.0), xlim=(-0.6, len(data) - 0.4), ylabel="Accuracy on held-out trials")
     if len(data) <= 20:
         ax.set_xticks(np.arange(len(data)), [f"S{s}" for s in data["subject"]], rotation=90)
         ax.set_xlabel("Subject")
@@ -244,7 +244,7 @@ def plot_time_resolved(table: pd.DataFrame, window: tuple[float, float], path: P
     ax.axhline(0.5, color="k", lw=1, ls="--", label="chance")
     ax.axvline(0, color="#d62728", lw=1, label="cue")
     ax.axvspan(*window, color="#2ca02c", alpha=0.12, label="classification window")
-    ax.set(xlabel="Window centre, time after cue (s)", ylabel="Accuracy (5-fold CV)")
+    ax.set(xlabel="Window centre, time after cue (s)", ylabel="Accuracy on held-out trials")
     ax.set_title(f"Decoding over time, 0.5 s windows, {table['subject'].nunique()} subjects")
     ax.legend(frameon=False, fontsize=8, loc="upper left")
     ax.grid(alpha=0.3)

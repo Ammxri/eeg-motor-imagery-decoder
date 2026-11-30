@@ -2,7 +2,9 @@
 
 A *recording* holds all EEG of one subject, split into *sessions* (recording
 days). PhysioNet EEGMMIDB has a single session per subject; the three
-motor-imagery runs are concatenated into one ``Raw`` object.
+motor-imagery runs are concatenated into one ``Raw`` object. BCI Competition IV
+2a (BNCI2014_001, loaded through MOABB) has two sessions on different days with
+six runs each.
 
 Raw data never enters the repository. MNE downloads it into the folder from
 :func:`mi_decoder.utils.data_path` (``MNE_DATA``).
@@ -10,7 +12,9 @@ Raw data never enters the repository. MNE downloads it into the folder from
 
 from __future__ import annotations
 
+import os
 import time
+import warnings
 from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -118,9 +122,39 @@ def _load_physionet(dataset: DatasetConfig, subject: int, path: Path | None) -> 
     return Recording(subject=subject, sessions={SINGLE_SESSION: raw})
 
 
+def _bnci_source():
+    """Return the MOABB dataset object (imported lazily: MOABB is slow to import)."""
+    from moabb.datasets import BNCI2014_001
+
+    return BNCI2014_001()
+
+
+def _load_bnci(dataset: DatasetConfig, subject: int, path: Path | None) -> Recording:
+    """Load both sessions of one BNCI2014_001 subject through MOABB.
+
+    The stim channel marks the trial start (fixation cross); MOABB's class
+    annotations sit 2 s later, at the arrow cue. Epochs are cut around the
+    annotations, so t = 0 is the cue in both datasets. (Checked with decoding
+    over time: chance level before the annotation, rising right after it.)
+    """
+    os.environ["MNE_DATA"] = str(data_path() if path is None else Path(path))
+    source = _bnci_source()
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", FutureWarning)  # MOABB still uses "standard_1005"
+        sessions = _retry(lambda: source.get_data(subjects=[subject]))[subject]
+    raws = {}
+    for name in dataset.sessions:
+        runs = sessions[name]
+        raws[name] = mne.concatenate_raws(
+            [runs[key] for key in sorted(runs, key=int)], verbose="error"
+        )
+    return Recording(subject=subject, sessions=raws)
+
+
 #: One loader per dataset; all return the same :class:`Recording` structure.
 _LOADERS: dict[str, Callable[[DatasetConfig, int, Path | None], Recording]] = {
     "physionet": _load_physionet,
+    "bnci2014_001": _load_bnci,
 }
 
 
