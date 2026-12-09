@@ -1,0 +1,10 @@
+subject,csp__n_components,csp__reg,svm__C,svm__kernel
+1,6,,1.0,linear
+2,6,,1.0,linear
+3,4,,10.0,linear
+4,6,,0.1,rbf
+5,4,,0.1,rbf
+6,4,,10.0,linear
+7,4,,0.1,rbf
+8,4,,0.1,rbf
+9,6,,1.0,linear

@@ -1,0 +1,25 @@
+| Dataset | Evaluation | Published model | Metric | Published | Ours (run, model, n) | Δ |
+|---|---|---|---|---|---|---|
+| physionet | across subjects (5-fold over subjects) | EEGNet | accuracy | 0.824 | 0.827 (`physionet/loso-wang2020-full`, eegnet, n = 106) | +0.003 |
+| physionet | across subjects (5-fold over subjects) | EEGNet | accuracy | 0.799 | 0.579 (`physionet/loso-full`, eegnet, n = 106) | -0.220 |
+| physionet | across subjects (five 80/20 splits by subject) | CNN (Dose et al.) | accuracy | 0.801 | 0.827 (`physionet/loso-wang2020-full`, eegnet, n = 106) | +0.026 |
+| physionet | within subject (MOABB within-session CV) | CSP family (mean of several CSP pipelines) | accuracy | 0.604 | 0.570 (`physionet/full`, csp_lda, n = 106) | -0.034 |
+| physionet | within subject (MOABB within-session 5-fold) | CSP + LDA | roc_auc | 0.657 | 0.586 (`physionet/full`, csp_lda, n = 106) | -0.071 |
+| physionet | within subject (MOABB within-session 5-fold) | EEGNet-8,2 | roc_auc | 0.596 | 0.525 (`physionet/full`, eegnet, n = 106) | -0.071 |
+| bnci2014_001 | leave one subject out | CSP + LDA | accuracy | 0.677 | 0.674 (`bnci2014_001/loso-hewu2020-full`, csp_lda, n = 9) | -0.004 |
+| bnci2014_001 | leave one subject out | EA + CSP + LDA | accuracy | 0.735 | 0.694 (`bnci2014_001/loso-hewu2020-full`, ea_csp_lda, n = 9) | -0.042 |
+| bnci2014_001 | leave one subject out | deep networks (mean of EEGNet, DeepNet, ShallowNet) | accuracy | 0.689 | 0.698 (`bnci2014_001/loso-full`, eegnet, n = 9) | +0.008 |
+| bnci2014_001 | across sessions (train session 1, test session 2) | CSP + LDA | accuracy | 0.780 | 0.785 (`bnci2014_001/full`, csp_lda, n = 9) | +0.005 |
+
+Sources and remaining protocol differences:
+
+- **wang2020_global**: Wang, X. et al. (2020). An accurate EEGNet-based motor-imagery brain-computer interface for low-power edge computing. IEEE MeMeA. doi:10.1109/MeMeA49120.2020.9137134. Read in: Table II (global model, T = 3 s); arXiv:2004.00077v3. Differences: 105 subjects (4 unnamed exclusions) vs 106; 42 vs ~45 trials per subject; hyper-parameters tuned on fold 1 of the subjects.
+- **wang2020_global_1s**: Wang, X. et al. (2020), as above. Read in: Table III (global model, T = 1 s window). Differences: their 1 s window position is not stated and the signal is broadband; ours is 1.0-2.0 s after the cue, 8-30 Hz.
+- **dose2018_global**: Dose, H., Moeller, J. S., Puthusserypady, S., Iversen, H. K. (2018). A deep learning MI-EEG classification model for BCIs. EUSIPCO. doi:10.23919/EUSIPCO.2018.8553332. Read in: Table III (global, 3 s after the cue, 64 channels); section IV-C reports learned filters resembling EMG/EOG artefacts. Differences: their own CNN, not EEGNet; raw signal without filtering or artefact rejection.
+- **vasques2026_within**: Vasques et al. (2026). Subject-level heterogeneity in EEG motor-imagery decoding. arXiv:2607.22778v2 (preprint, not peer-reviewed). Read in: Abstract and Results (0.6-2.0 s after the cue, 8-30 Hz). Differences: average over several CSP pipelines (scalers, classifiers), not CSP + LDA alone; 109 subjects; window starts at 0.6 s.
+- **moabb2024_within_csp_lda**: Chevallier, S. et al. (2024). The largest EEG-based BCI reproducibility study for open science: the MOABB benchmark. arXiv:2404.15319v1. Read in: Appendix D, Table 7 (PhysionetMI, left vs. right hand). Differences: 3 s trials vs our 1 s window; 8-32 Hz; ROC-AUC, not accuracy.
+- **moabb2024_within_eegnet**: Chevallier, S. et al. (2024), as above. Read in: Appendix D, Table 7. Differences: 3 s trials vs our 1 s window; their training schedule.
+- **hewu2020_loso_csp_lda**: He, H., Wu, D. (2020). Transfer learning for brain-computer interfaces: a Euclidean space data alignment approach. IEEE Trans. Biomed. Eng. 67(2), 399-410. doi:10.1109/TBME.2019.2913914. Read in: Table I (left vs. right hand, session T); arXiv:1808.05464v2. Differences: causal 8-30 Hz FIR vs our zero-phase FIR; otherwise the same protocol (session T, 0.5-3.5 s, 22 channels).
+- **hewu2020_loso_ea**: He, H., Wu, D. (2020), as above. Read in: Table I. Differences: as above; alignment reference from all unlabelled trials of the test subject in both.
+- **junqueira2024_loso_deep**: Junqueira, B., Aristimunha, B., Chevallier, S., de Camargo, R. Y. (2024). A systematic evaluation of Euclidean alignment with deep learning for EEG decoding. J. Neural Eng. doi:10.1088/1741-2552/ad4f18. Read in: Table 2 (BNCI2014 left/right, shared models, no alignment); arXiv:2401.10746v4. Differences: average of three networks, not EEGNet alone; 8-32 Hz; window not stated.
+- **lotte2011_cross_session**: Lotte, F., Guan, C. (2011). Regularizing common spatial patterns to improve BCI designs. IEEE Trans. Biomed. Eng. 58(2), 355-362. doi:10.1109/TBME.2010.2082539. Read in: Table II, CSP column, subjects C1-C9 (the table's own mean pools 17 subjects of three data sets; the mean here is over these 9). Differences: 5th-order Butterworth 8-30 Hz and 3 filter pairs vs our zero-phase FIR and 4 filters; otherwise the same protocol.
