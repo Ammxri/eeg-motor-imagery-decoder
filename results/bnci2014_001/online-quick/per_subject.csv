@@ -1,0 +1,4 @@
+subject,calibration_cv,online_accuracy,latency_median_ms,latency_p99_ms
+1,0.7507,0.8681,1.0061,1.9316
+2,0.5671,0.5972,1.0472,2.0363
+3,0.8894,0.9236,0.9744,1.9507

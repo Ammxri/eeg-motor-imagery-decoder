@@ -1,0 +1,67 @@
+{
+  "metadata": {
+    "dataset": "bnci2014_001",
+    "mode": "full",
+    "seed": 42,
+    "n_jobs": 2,
+    "timestamp_utc": "2026-12-09T08:47:56+00:00",
+    "git_revision": "2ab15dfebe01be0915e680d6a58611a383954b0b",
+    "platform": "Windows 11 (AMD64)",
+    "cpu_count": 16,
+    "command": "C:\\Users\\ammar\\Desktop\\Buisness\\Projekte\\eeg-mi-step12\\src\\mi_decoder\\__main__.py idle --mode full --n-jobs 2",
+    "packages": {
+      "python": "3.13.7",
+      "mi-decoder": "1.0.0",
+      "mne": "1.13.2",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.1.1",
+      "matplotlib": "3.11.2",
+      "torch": "2.15.0+cpu",
+      "braindecode": "2.1.0",
+      "skorch": "1.4.0",
+      "moabb": "1.7.2"
+    },
+    "evaluation": "idle detection in the pseudo-online replay"
+  },
+  "n_subjects": 9,
+  "excluded_subjects": [],
+  "settings": {
+    "dwell_updates": 3,
+    "dwell_s": 0.30000000000000004,
+    "rest_spans_s": [
+      [
+        -1.5,
+        0.0
+      ],
+      [
+        5.0,
+        6.0
+      ]
+    ],
+    "control_span_s": [
+      0.5,
+      4.0
+    ],
+    "default_threshold": 0.8
+  },
+  "detector_cv": {
+    "mean": 0.7993206477993495
+  },
+  "default_operating_point": {
+    "false_activations_per_min": 5.189760712298275,
+    "rest_open_share": 0.22988586945320388,
+    "true_activation_rate": 0.8935185185185185,
+    "latency_s": 1.2472592592592595,
+    "direction_accuracy": 0.7061911202376726,
+    "rest_minutes": 0.9991358024691359
+  },
+  "without_gate": {
+    "rest_open_share": 1.0,
+    "note": "every update issues a command"
+  },
+  "runtime_seconds": {
+    "total": 420.4
+  }
+}
