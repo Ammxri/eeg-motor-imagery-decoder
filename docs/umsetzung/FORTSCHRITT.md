@@ -54,6 +54,9 @@ Literaturvergleich: bei nahem Protokoll Abweichung ≤ 0,01 (He & Wu CSP + LDA, 
 Wang et al.), EA −0,04 (etwa ein Standardfehler bei 9 Probanden). Die 0,827 mit Wang-Protokoll ist breitbandig und
 nicht auf Artefakte geprüft (README, Limitations). Pseudo-online 4,0 min, Idle 8,0 min (je 9 Probanden).
 
+Tests nach dem Merge auf `dev` (09.12.2026, Auswahl wie in CI): 91 grün, Coverage 84 %, `ruff` grün. `online.py`
+und `idle.py` liegen in dieser Auswahl unter 50 %, weil ihre Probandentests Datensatz B brauchen (Marker `bnci`).
+
 ## Tests
 
 Lokal (Windows 11, Python 3.13.7), Auswahl wie in CI (`-m "not bnci"`): 57 Tests grün, Coverage 97,5 %
