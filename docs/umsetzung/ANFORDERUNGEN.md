@@ -58,6 +58,15 @@ Stand: 30.11.2026.
 |---|---|---|
 | G-01 … G-10 | privat erfüllt | außerhalb des Repos; Build mit einem Befehl, Zahlen aus den Ergebnisdateien, Code aus den Tags |
 
+## Erweiterung nach v1.0.0 (D-02)
+
+| ID | Anforderung | Status | Nachweis |
+|---|---|---|---|
+| X-02 | Ehrlicher Test: Leave-one-subject-out + Vergleich mit publizierten Werten (Ziel 14.12.2026) | in Arbeit | `cross_subject.py`, `literature.py`, `configs/published.yaml`; Ergebnisse `results/<ds>/loso-*`, `results/literature_comparison.*` |
+| X-03 | Pseudo-online: Aufnahmen als Live-Stream, Sliding Window, Latenz und Drift | in Arbeit | `online.py`; `results/bnci2014_001/online-*` |
+| X-04 | Idle-Erkennung: erkennen, wann niemand steuern will | in Arbeit | `idle.py`; `results/bnci2014_001/idle-*` |
+| X-05 | Closed-Loop-Demo: dekodiertes Signal bewegt etwas, kurzes Video | in Arbeit | `demo.py`; `results/demo/closed_loop_demo.mp4` |
+
 ## Abnahme
 
 | ID | Status | Nachweis |

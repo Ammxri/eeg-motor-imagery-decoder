@@ -67,6 +67,29 @@ eegnet:
   valid_fraction: 0.2             # taken from the training fold only
   drop_prob: 0.25
 
+cross_subject:                    # leave-one-subject-out (LOSO), see mi_decoder.cross_subject
+  quick_subjects:                 # enough subjects to train on, few enough for a laptop
+    physionet: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+    bnci2014_001: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+  inner_folds: 5                  # GroupKFold over training subjects for the SVM grid
+  eegnet_outer_folds: 5           # EEGNet with > 10 subjects: GroupKFold over subjects (else LOSO)
+  euclidean_alignment: true       # also report CSP + LDA after Euclidean alignment (He & Wu 2020)
+  protocols:                      # published protocols, re-run across subjects for a fair comparison
+    wang2020:
+      source: "Wang et al. 2020 (EEGNet, PhysioNet, 'global'); Dose et al. 2018"
+      dataset: physionet
+      window: [0.0, 3.0]          # first 3 s after the cue
+      bandpass: false             # broadband as in the papers (only each epoch's mean removed)
+      sessions: null
+      models: [csp_lda, ea_csp_lda, eegnet]
+    hewu2020:
+      source: "He & Wu 2020, Table I (CSP-LDA and EA-CSP-LDA, LOSO)"
+      dataset: bnci2014_001
+      window: [0.5, 3.5]
+      bandpass: true
+      sessions: ["0train"]        # training session only, as in the paper
+      models: [csp_lda, ea_csp_lda]
+
 reference:                        # official MNE CSP example (plausibility check)
   subject: 1
   runs: [6, 10, 14]               # imagined hands vs. feet

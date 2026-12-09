@@ -19,8 +19,18 @@ import pandas as pd  # noqa: E402
 
 DPI = 150
 CLASS_COLORS = {"left": "#1f77b4", "right": "#d62728"}
-MODEL_LABELS = {"csp_lda": "CSP + LDA", "csp_svm": "CSP + SVM", "eegnet": "EEGNet"}
-MODEL_COLORS = {"csp_lda": "#7f7f7f", "csp_svm": "#2ca02c", "eegnet": "#9467bd"}
+MODEL_LABELS = {
+    "csp_lda": "CSP + LDA",
+    "csp_svm": "CSP + SVM",
+    "eegnet": "EEGNet",
+    "ea_csp_lda": "EA + CSP + LDA",
+}
+MODEL_COLORS = {
+    "csp_lda": "#7f7f7f",
+    "csp_svm": "#2ca02c",
+    "eegnet": "#9467bd",
+    "ea_csp_lda": "#ff7f0e",
+}
 
 
 def _save(fig: plt.Figure, path: Path) -> Path:
@@ -266,4 +276,48 @@ def plot_learning_curves(histories: list[dict[str, list[float]]], path: Path):
     )
     ax.legend(frameon=False)
     ax.grid(alpha=0.3)
+    return _save(fig, path)
+
+
+def plot_loso_vs_within(paired: pd.DataFrame, threshold: float, path: Path):
+    """Accuracy of every subject within-subject (x) and leave-one-subject-out (y), per model.
+
+    Points below the diagonal lose accuracy when the decoder never saw the person.
+    """
+    models = [m for m in MODEL_LABELS if m in set(paired["model"])]
+    fig, axes = plt.subplots(1, len(models), figsize=(3.6 * len(models), 3.8), squeeze=False)
+    for ax, model in zip(axes[0], models, strict=True):
+        data = paired[paired["model"] == model]
+        ax.scatter(data["within"], data["loso"], s=12, color=MODEL_COLORS[model], alpha=0.8)
+        ax.plot([0, 1], [0, 1], color="k", lw=0.8)
+        for value in (0.5, threshold):
+            ls = "--" if value == 0.5 else ":"
+            ax.axhline(value, color="#d62728" if ls == ":" else "k", lw=0.8, ls=ls)
+            ax.axvline(value, color="#d62728" if ls == ":" else "k", lw=0.8, ls=ls)
+        ax.set(xlim=(0.25, 1.02), ylim=(0.25, 1.02), aspect="equal")
+        ax.set_xlabel("Within-subject accuracy")
+        ax.set_title(f"{MODEL_LABELS[model]} (n = {len(data)})", fontsize=10)
+    axes[0][0].set_ylabel("Leave-one-subject-out accuracy")
+    fig.suptitle("Trained on the same person (x) vs. on all other people (y)", y=1.02)
+    return _save(fig, path)
+
+
+def plot_literature(table: pd.DataFrame, path: Path):
+    """Plot the published value (black) and ours (blue) for every literature yardstick."""
+    labels = [f"{r.dataset}: {r.model}\n{r.evaluation} [{r.metric}]" for r in table.itertuples()]
+    positions = np.arange(len(table))[::-1]
+    fig, ax = plt.subplots(figsize=(8.5, 0.62 * len(table) + 1.2))
+    for pos, r in zip(positions, table.itertuples(), strict=True):
+        if not np.isnan(r.ours):
+            ax.plot([r.published, r.ours], [pos, pos], color="#c7c7c7", lw=2, zorder=1)
+            ax.scatter(r.ours, pos, color="#1f77b4", s=45, zorder=3)
+        ax.scatter(r.published, pos, color="k", marker="D", s=35, zorder=2)
+    ax.scatter([], [], color="k", marker="D", label="published")
+    ax.scatter([], [], color="#1f77b4", label="ours (closest protocol)")
+    ax.axvline(0.5, color="k", lw=0.8, ls="--")
+    ax.set_yticks(positions, labels, fontsize=7.5)
+    ax.set(xlim=(0.4, 1.0), xlabel="Accuracy or ROC-AUC (mean over subjects)")
+    ax.set_title("Our results next to published numbers (protocol differences in the table)")
+    ax.legend(frameon=False, loc="lower right", fontsize=8)
+    ax.grid(axis="x", alpha=0.3)
     return _save(fig, path)

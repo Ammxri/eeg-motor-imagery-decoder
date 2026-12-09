@@ -10,6 +10,10 @@ All subjects (the numbers in the README)::
 
     python -m mi_decoder run --dataset physionet --mode full
 
+Leave-one-subject-out: train on all other people, test on an unseen one::
+
+    python -m mi_decoder loso --dataset physionet --mode full
+
 Only the plausibility check against the official MNE example::
 
     python -m mi_decoder reference
@@ -22,7 +26,9 @@ import json
 import sys
 
 from mi_decoder.config import MODES, load_config
+from mi_decoder.cross_subject import run_loso
 from mi_decoder.data import download
+from mi_decoder.literature import to_markdown, write_comparison
 from mi_decoder.pipeline import run_dataset
 from mi_decoder.reference import run_reference_check
 from mi_decoder.utils import setup_logging
@@ -34,17 +40,31 @@ def _parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     run = sub.add_parser("run", help="evaluate all models and write results/<dataset>/<mode>/")
-    run.add_argument("--dataset", default="physionet", help="physionet or bnci2014_001")
-    run.add_argument("--mode", default="quick", choices=MODES)
-    run.add_argument("--n-jobs", type=int, default=None, help="parallel subjects (default: config)")
-    run.add_argument("--no-eegnet", action="store_true", help="skip EEGNet")
+    loso = sub.add_parser("loso", help="leave-one-subject-out, results/<dataset>/loso-<mode>/")
+    for command in (run, loso):
+        command.add_argument("--dataset", default="physionet", help="physionet or bnci2014_001")
+        command.add_argument("--mode", default="quick", choices=MODES)
+        command.add_argument("--n-jobs", type=int, default=None, help="parallel workers")
+        command.add_argument("--no-eegnet", action="store_true", help="skip EEGNet")
+    loso.add_argument("--protocol", default=None, help="literature protocol, e.g. wang2020")
 
     fetch = sub.add_parser("download", help="only download the raw data")
     fetch.add_argument("--dataset", default="physionet")
     fetch.add_argument("--mode", default="quick", choices=MODES)
 
     sub.add_parser("reference", help="reproduce the official MNE CSP example (Gate 1)")
+    sub.add_parser("compare", help="our results next to published ones (configs/published.yaml)")
     return parser
+
+
+def _print_summary(summary: dict) -> None:
+    for model, metrics in summary["metrics"].items():
+        acc = metrics["accuracy"]
+        group = summary["group_vs_chance"][model]
+        print(
+            f"{model:10s} accuracy {acc['mean']:.3f} ± {acc['sd']:.3f} "
+            f"(median {acc['median']:.3f}), Wilcoxon vs 0.5: p = {group['pvalue']:.2g}"
+        )
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -58,25 +78,22 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(result.to_dict(), indent=2))
         return 0 if result.passed else 1
 
+    if args.command == "compare":
+        table = write_comparison(cfg.results_dir)
+        print(to_markdown(table))
+        return 0
+
     dataset = cfg.dataset(args.dataset)
     if args.command == "download":
         download(dataset, dataset.subjects(args.mode))
         return 0
 
-    summary = run_dataset(
-        cfg,
-        args.dataset,
-        args.mode,
-        eegnet=False if args.no_eegnet else None,
-        n_jobs=args.n_jobs,
-    )
-    for model, metrics in summary["metrics"].items():
-        acc = metrics["accuracy"]
-        group = summary["group_vs_chance"][model]
-        print(
-            f"{model:8s} accuracy {acc['mean']:.3f} ± {acc['sd']:.3f} "
-            f"(median {acc['median']:.3f}), Wilcoxon vs 0.5: p = {group['pvalue']:.2g}"
-        )
+    options = {"eegnet": False if args.no_eegnet else None, "n_jobs": args.n_jobs}
+    if args.command == "loso":
+        summary = run_loso(cfg, args.dataset, args.mode, protocol=args.protocol, **options)
+    else:
+        summary = run_dataset(cfg, args.dataset, args.mode, **options)
+    _print_summary(summary)
     return 0
 
 

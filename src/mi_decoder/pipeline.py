@@ -98,7 +98,7 @@ def build_models(
     return built
 
 
-def _stack_sessions(
+def stack_sessions(
     epochs_by_session: dict[str, mne.Epochs], window: tuple[float, float]
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Concatenate the sessions' arrays and remember the session of every trial."""
@@ -196,7 +196,7 @@ def process_subject(
             subject, excluded=f"too few trials after epoching: {total}", counts=total
         )
 
-    X, y, sessions = _stack_sessions(epochs, dataset.classification_window)
+    X, y, sessions = stack_sessions(epochs, dataset.classification_window)
     cv = make_outer_cv(dataset, cfg.evaluation, sessions)
     outcome = SubjectOutcome(subject, counts=total)
     sfreq = next(iter(epochs.values())).info["sfreq"]
@@ -213,7 +213,7 @@ def process_subject(
         cfg.evaluation.n_permutations(mode),
         cfg.evaluation.random_state,
     )
-    X_full, _, _ = _stack_sessions(epochs, cfg.preprocessing.display_window)
+    X_full, _, _ = stack_sessions(epochs, cfg.preprocessing.display_window)
     times = next(iter(epochs.values())).times
     outcome.sliding = sliding_window_accuracy(
         baseline,
@@ -266,7 +266,8 @@ def _hyperparameter_table(outcomes: list[SubjectOutcome]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def _comparison_table(per_subject: pd.DataFrame) -> pd.DataFrame:
+def comparison_table(per_subject: pd.DataFrame) -> pd.DataFrame:
+    """Paired Wilcoxon test for every pair of models over the same subjects."""
     wide = per_subject.pivot(index="subject", columns="model", values="accuracy")
     rows = [
         {"model_a": a, "model_b": b, **paired_wilcoxon(wide[a].to_numpy(), wide[b].to_numpy())}
@@ -374,7 +375,7 @@ def run_dataset(
             raise RuntimeError("No valid subject left")
 
         per_subject = _per_subject_table(valid)
-        comparison = _comparison_table(per_subject)
+        comparison = comparison_table(per_subject)
         out.mkdir(parents=True, exist_ok=True)
         per_subject.to_csv(out / "metrics_per_subject.csv", index=False, float_format="%.4f")
         comparison.to_csv(out / "model_comparison.csv", index=False, float_format="%.4f")
