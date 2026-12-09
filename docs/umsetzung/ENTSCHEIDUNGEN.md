@@ -22,6 +22,13 @@ gebaut. Bewusst abgewichen von G-01 („PDF wird committet“), GH-04 („Releas
 („PDF in CI bauen“). Das README verweist nicht auf den Guide. Die G-Anforderungen werden außerhalb des Repos
 nachgewiesen; in der Matrix steht dafür „privat erfüllt“.
 
+**D-02 Erweiterung nach v1.0.0 (09.12.2026).** Der Projektverantwortliche gibt vier nächste Schritte vor:
+(2) ehrlicher Test mit Leave-one-subject-out und Vergleich mit publizierten Werten als erste externe Messlatte
+(Ziel 14.12.2026), (3) Pseudo-online: Aufnahmen als Live-Stream abspielen, Sliding Window, Latenz und Drift messen,
+(4) Idle-Erkennung, (5) Closed-Loop-Demo mit kurzem Video. Damit fallen die PRD-Nicht-Ziele „kein
+probandenübergreifendes Training“ und „kein Echtzeit-/Online-BCI“ für diese Schritte weg. Umsetzung im selben Repo
+als Tags `step-11` ff.; der private Guide wird um Kapitel ergänzt (D-01 gilt weiter).
+
 ## Annahmen
 
 **A-01 Freigabemodus A.** Die Phasen P0–P7 laufen ohne Rückfrage. Gestoppt wird nur, wenn Gate 1 (Referenz) oder
@@ -114,6 +121,40 @@ dass die Lösung das verallgemeinerte Eigenwertproblem erfüllt.
 und Skript unter `.local/`, nicht versioniert), damit README und Ergebnisdateien nicht auseinanderlaufen. Die
 Repository-URL `github.com/Ammxri/eeg-motor-imagery-decoder` (CI- und Colab-Badge) ist angenommen (PRD-Vorschlag);
 ändert sich der Name beim Anlegen, müssen README und Notebook-Zelle angepasst werden.
+
+**A-19 LOSO-Design (Schritt 2).** Für jeden Probanden s werden alle Modelle auf allen anderen Probanden trainiert
+und auf allen Trials von s getestet; Vorverarbeitung wie in der Within-Analyse, alle Sitzungen eines Probanden
+zusammen. CSP + SVM wählt seine Einstellungen in einer inneren `GroupKFold(5)` über die Trainingsprobanden. Gruppen-
+statistik wie bisher (Wilcoxon gegen 0,5, Binomialschwelle je Proband); dazu der gepaarte Vergleich LOSO gegen
+Within je Proband. Ein Permutationstest je Proband entfällt: er hieße 200 Neutrainings auf ~4.700 Trials je Proband.
+
+**A-20 EEGNet über Probanden: GroupKFold(5) bei Datensatz A.** Eine EEGNet-Anpassung auf ~3.800 Trials braucht auf
+diesem Rechner etwa 38 s je Epoche mit einem Thread (gemessen: 9,9 s je 1.000 Trials). Echtes LOSO mit 106 Netzen
+hätte rund 4 Stunden gedauert, im Wang-Protokoll (3-s-Fenster) etwa das Dreifache. EEGNet läuft bei Datensatz A
+deshalb mit `GroupKFold(5)` über Probanden: Jeder Proband wird genau einmal von einem Netz getestet, das ihn nie
+gesehen hat – das Schema von Wang et al. 2020. Bei höchstens 10 Probanden (Datensatz B, quick) bleibt es echtes LOSO.
+Die verwendete Aufteilung steht in `summary.json` (`metadata.eegnet_split`).
+
+**A-21 Kein Cache für die CSP-Fits.** `Pipeline(memory=…)` hätte die Gittersuche etwa sechsmal schneller gemacht.
+Die Prüfung zeigte aber abweichende Kreuzvalidierungs-Werte genau bei den 15 Kombinationen mit `ledoit_wolf`
+(ohne Cache sind zwei Läufe bitgleich). Der Cache wurde deshalb wieder entfernt; Korrektheit vor Tempo.
+
+**A-22 Euclidean Alignment als eigene, gekennzeichnete Variante.** EA (He & Wu 2020) zentriert jeden Probanden auf
+seine mittlere Kovarianz. Dafür werden die *ungelabelten* Trials des Testprobanden genutzt (wie im Artikel); ein
+echtes System bräuchte dafür eine kurze Aufnahme des neuen Nutzers ohne Labels. Deshalb wird `ea_csp_lda` getrennt
+berichtet und nie mit den kalibrierungsfreien Modellen vermischt.
+
+**A-23 Literaturprotokolle nachgestellt.** Die publizierten Werte nutzen andere Protokolle als unser Standard.
+Damit der Vergleich fair ist, laufen zwei Protokolle zusätzlich mit denselben Funktionen: `wang2020` (Datensatz A,
+0–3 s, Breitband ohne 8–30-Hz-Filter, nur der Gleichanteil je Epoche wird entfernt; Modelle CSP + LDA, EA + CSP + LDA,
+EEGNet) und `hewu2020` (Datensatz B, nur Trainingssitzung, 0,5–3,5 s; CSP + LDA, EA + CSP + LDA). Die publizierten
+Werte stehen mit Quelle, Fundstelle und verbleibenden Unterschieden in `configs/published.yaml`; `python -m mi_decoder
+compare` stellt sie unseren Zahlen gegenüber. Werte, die nur aus Sekundärzitaten bekannt sind, wurden nicht
+aufgenommen.
+
+**A-24 Parallelität und Speicher.** Unter Windows begrenzt das Commit-Limit (RAM + Auslagerungsdatei) die Zahl der
+Prozesse: Jeder Worker lädt PyTorch. 16 Prozesse brachen mit `ArrayMemoryError` ab. Die LOSO-Läufe laufen mit
+`--n-jobs` 5 (B), 6 (A) und 2 (A, 3-s-Fenster); EEGNet-Folds halten sich an dieselbe Grenze.
 
 **A-16 Optionale Notebooks.** `02_eegnet.ipynb` und `03_bci_iv_2a.ipynb` sind laut FR-15 optional und entfallen;
 beides läuft über dieselbe CLI (`--dataset bnci2014_001`) und steht im README.
