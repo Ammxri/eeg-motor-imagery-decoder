@@ -1,0 +1,7 @@
+model_a,model_b,n_subjects,mean_difference,median_difference,n_first_better,n_second_better,statistic,pvalue
+csp_lda,csp_svm,106,0.0019,0.0000,38,32,1121.0000,0.4722
+csp_lda,ea_csp_lda,106,-0.0698,-0.0667,19,78,587.5000,0.0000
+csp_lda,eegnet,106,0.0028,0.0111,53,43,2186.0000,0.6036
+csp_svm,ea_csp_lda,106,-0.0717,-0.0667,17,82,584.0000,0.0000
+csp_svm,eegnet,106,0.0008,0.0222,55,45,2458.5000,0.8190
+ea_csp_lda,eegnet,106,0.0725,0.0667,76,24,827.5000,0.0000

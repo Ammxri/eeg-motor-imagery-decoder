@@ -1,0 +1,187 @@
+{
+  "metadata": {
+    "dataset": "bnci2014_001",
+    "mode": "full",
+    "seed": 42,
+    "n_jobs": 5,
+    "timestamp_utc": "2026-12-09T08:13:30+00:00",
+    "git_revision": "3f69dafe9e452429fed054498fcfd1837c8ed395",
+    "platform": "Windows 11 (AMD64)",
+    "cpu_count": 16,
+    "command": "C:\\Users\\ammar\\Desktop\\Buisness\\Projekte\\eeg-motor-imagery-decoder\\src\\mi_decoder\\__main__.py loso --dataset bnci2014_001 --mode full --n-jobs 5 --protocol hewu2020",
+    "packages": {
+      "python": "3.13.7",
+      "mi-decoder": "1.0.0",
+      "mne": "1.13.2",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.1.1",
+      "matplotlib": "3.11.2",
+      "torch": "2.15.0+cpu",
+      "braindecode": "2.1.0",
+      "skorch": "1.4.0",
+      "moabb": "1.7.2"
+    },
+    "evaluation": "leave-one-subject-out",
+    "models": [
+      "csp_lda",
+      "ea_csp_lda"
+    ],
+    "protocol": "hewu2020",
+    "settings": {
+      "source": "He & Wu 2020, Table I (CSP-LDA and EA-CSP-LDA, LOSO)",
+      "dataset": "bnci2014_001",
+      "window": [
+        0.5,
+        3.5
+      ],
+      "bandpass": true,
+      "sessions": [
+        "0train"
+      ],
+      "models": [
+        "csp_lda",
+        "ea_csp_lda"
+      ]
+    }
+  },
+  "n_subjects": 9,
+  "subjects": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "excluded_subjects": [],
+  "n_trials_total": 1296,
+  "metrics": {
+    "csp_lda": {
+      "accuracy": {
+        "mean": 0.6736111111111112,
+        "sd": 0.15651982874423118,
+        "median": 0.6458333333333334,
+        "min": 0.4652777777777778,
+        "max": 0.9027777777777778
+      },
+      "balanced_accuracy": {
+        "mean": 0.6736111111111112,
+        "sd": 0.15651982874423118,
+        "median": 0.6458333333333333,
+        "min": 0.4652777777777778,
+        "max": 0.9027777777777778
+      },
+      "kappa": {
+        "mean": 0.3472222222222222,
+        "sd": 0.31303965748846235,
+        "median": 0.29166666666666663,
+        "min": -0.06944444444444442,
+        "max": 0.8055555555555556
+      },
+      "roc_auc": {
+        "mean": 0.7478137860082305,
+        "sd": 0.18746142074558098,
+        "median": 0.7318672839506173,
+        "min": 0.4573688271604938,
+        "max": 0.9891975308641976
+      }
+    },
+    "ea_csp_lda": {
+      "accuracy": {
+        "mean": 0.6936728395061729,
+        "sd": 0.11924666909330886,
+        "median": 0.6805555555555556,
+        "min": 0.5486111111111112,
+        "max": 0.8888888888888888
+      },
+      "balanced_accuracy": {
+        "mean": 0.6936728395061729,
+        "sd": 0.11924666909330887,
+        "median": 0.6805555555555556,
+        "min": 0.5486111111111112,
+        "max": 0.8888888888888888
+      },
+      "kappa": {
+        "mean": 0.3873456790123456,
+        "sd": 0.2384933381866178,
+        "median": 0.36111111111111116,
+        "min": 0.09722222222222221,
+        "max": 0.7777777777777778
+      },
+      "roc_auc": {
+        "mean": 0.7463134430727023,
+        "sd": 0.141059297985801,
+        "median": 0.7359182098765432,
+        "min": 0.5868055555555556,
+        "max": 0.9656635802469135
+      }
+    }
+  },
+  "group_vs_chance": {
+    "csp_lda": {
+      "n_subjects": 9,
+      "statistic": 44.0,
+      "pvalue": 0.00390625,
+      "chance": 0.5
+    },
+    "ea_csp_lda": {
+      "n_subjects": 9,
+      "statistic": 45.0,
+      "pvalue": 0.001953125,
+      "chance": 0.5
+    }
+  },
+  "binomial_threshold": {
+    "n_trials": 144,
+    "alpha": 0.05,
+    "accuracy": 0.5763888888888888
+  },
+  "n_above_threshold": {
+    "csp_lda": 5,
+    "ea_csp_lda": 8
+  },
+  "model_comparison": [
+    {
+      "model_a": "csp_lda",
+      "model_b": "ea_csp_lda",
+      "n_subjects": 9,
+      "mean_difference": -0.020061728395061706,
+      "median_difference": -0.02083333333333337,
+      "n_first_better": 3,
+      "n_second_better": 6,
+      "statistic": 14.0,
+      "pvalue": 0.359375
+    }
+  ],
+  "confusion": {
+    "csp_lda": [
+      [
+        411,
+        237
+      ],
+      [
+        186,
+        462
+      ]
+    ],
+    "ea_csp_lda": [
+      [
+        444,
+        204
+      ],
+      [
+        193,
+        455
+      ]
+    ]
+  },
+  "runtime_seconds": {
+    "folds": 5.0,
+    "total": 49.8
+  }
+}

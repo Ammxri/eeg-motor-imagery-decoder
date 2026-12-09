@@ -1,0 +1,2 @@
+model_a,model_b,n_subjects,mean_difference,median_difference,n_first_better,n_second_better,statistic,pvalue
+csp_lda,ea_csp_lda,9,-0.0201,-0.0208,3,6,14.0000,0.3594
