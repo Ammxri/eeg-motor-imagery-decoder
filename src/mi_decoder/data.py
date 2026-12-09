@@ -129,6 +129,34 @@ def _bnci_source():
     return BNCI2014_001()
 
 
+def load_runs(
+    dataset: DatasetConfig, subject: int, path: Path | None = None
+) -> dict[str, list[mne.io.BaseRaw]]:
+    """Load every run of one subject as its own ``Raw``, grouped by session.
+
+    Offline analyses concatenate the runs; a streaming replay plays them one
+    after another, as separate recordings (pseudo-online, :mod:`mi_decoder.online`).
+
+    Returns
+    -------
+    dict of str to list of mne.io.BaseRaw
+        Session name → runs in recording order.
+    """
+    if dataset.name == "physionet":
+        return {SINGLE_SESSION: [load_physionet_raw(subject, [run], path) for run in dataset.runs]}
+    if dataset.name == "bnci2014_001":
+        os.environ["MNE_DATA"] = str(data_path() if path is None else Path(path))
+        source = _bnci_source()
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", FutureWarning)  # MOABB still uses "standard_1005"
+            sessions = _retry(lambda: source.get_data(subjects=[subject]))[subject]
+        return {
+            name: [sessions[name][key] for key in sorted(sessions[name], key=int)]
+            for name in dataset.sessions
+        }
+    raise ValueError(f"No loader for dataset {dataset.name!r}")
+
+
 def _load_bnci(dataset: DatasetConfig, subject: int, path: Path | None) -> Recording:
     """Load both sessions of one BNCI2014_001 subject through MOABB.
 
@@ -137,17 +165,8 @@ def _load_bnci(dataset: DatasetConfig, subject: int, path: Path | None) -> Recor
     annotations, so t = 0 is the cue in both datasets. (Checked with decoding
     over time: chance level before the annotation, rising right after it.)
     """
-    os.environ["MNE_DATA"] = str(data_path() if path is None else Path(path))
-    source = _bnci_source()
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", FutureWarning)  # MOABB still uses "standard_1005"
-        sessions = _retry(lambda: source.get_data(subjects=[subject]))[subject]
-    raws = {}
-    for name in dataset.sessions:
-        runs = sessions[name]
-        raws[name] = mne.concatenate_raws(
-            [runs[key] for key in sorted(runs, key=int)], verbose="error"
-        )
+    runs = load_runs(dataset, subject, path)
+    raws = {name: mne.concatenate_raws(list(r), verbose="error") for name, r in runs.items()}
     return Recording(subject=subject, sessions=raws)
 
 

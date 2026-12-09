@@ -321,3 +321,85 @@ def plot_literature(table: pd.DataFrame, path: Path):
     ax.legend(frameon=False, loc="lower right", fontsize=8)
     ax.grid(axis="x", alpha=0.3)
     return _save(fig, path)
+
+
+def plot_online(
+    curve: pd.Series, latency_ms: np.ndarray, per_run: pd.DataFrame, step_ms: float, path: Path
+):
+    """Plot pseudo-online accuracy over time, processing latency and drift over the runs."""
+    fig, axes = plt.subplots(1, 3, figsize=(13, 3.6))
+    ax = axes[0]
+    ax.plot(curve.index, curve.values, color="k", lw=1.5)
+    ax.axhline(0.5, color="k", lw=0.8, ls="--")
+    ax.axvline(0, color="#d62728", lw=1)
+    ax.set(xlabel="Time after cue (s)", ylabel="Accuracy of the online output")
+    ax.set_title("Decoder output over the trial", fontsize=10)
+    ax.grid(alpha=0.3)
+    ax = axes[1]
+    ax.hist(latency_ms, bins=60, color="#1f77b4")
+    ax.axvline(step_ms, color="#d62728", lw=1, label=f"update step ({step_ms:g} ms)")
+    ax.set_xscale("log")
+    ax.set(xlabel="Processing time per packet (ms, log scale)", ylabel="Count")
+    ax.set_title(f"Latency: median {np.median(latency_ms):.2f} ms", fontsize=10)
+    ax.legend(frameon=False, fontsize=8)
+    ax = axes[2]
+    grouped = per_run.groupby("run")
+    mean, sem = grouped["accuracy"].mean(), grouped["accuracy"].sem().fillna(0)
+    ax.errorbar(
+        mean.index + 1,
+        mean.values,
+        yerr=sem.values,
+        color="k",
+        marker="o",
+        capsize=3,
+        label="trial accuracy",
+    )
+    ax.axhline(0.5, color="k", lw=0.8, ls="--")
+    ax.set(xlabel="Run on day 2", ylabel="Accuracy (mean ± SEM)", ylim=(0.3, 1.0))
+    twin = ax.twinx()
+    twin.plot(
+        mean.index + 1,
+        grouped["rest_bias"].mean().values,
+        color="#ff7f0e",
+        marker="s",
+        label="bias at rest",
+    )
+    twin.set_ylabel("Mean P(right) − 0.5 before the cue", color="#ff7f0e")
+    ax.set_title("Drift over the runs of the test day", fontsize=10)
+    return _save(fig, path)
+
+
+def plot_idle(curve: pd.DataFrame, timeline: pd.DataFrame, cfg, path: Path):
+    """Plot the idle-detection operating curve and an example run of the replay."""
+    fig, axes = plt.subplots(1, 2, figsize=(13, 3.8), gridspec_kw={"width_ratios": [1, 2]})
+    ax = axes[0]
+    ax.plot(
+        curve["false_activations_per_min"], curve["true_activation_rate"], marker="o", color="k"
+    )
+    for threshold, row in curve.iterrows():
+        ax.annotate(
+            f"{threshold:.2f}",
+            (row["false_activations_per_min"], row["true_activation_rate"]),
+            fontsize=7,
+            xytext=(3, 3),
+            textcoords="offset points",
+        )
+    ax.set(xlabel="False activations per minute of rest", ylabel="Trials with an activation")
+    ax.set_title(f"Operating curve (labels: threshold, dwell {cfg.idle.dwell} updates)", fontsize=9)
+    ax.grid(alpha=0.3)
+    ax = axes[1]
+    t = timeline["time_s"].to_numpy()
+    is_open = timeline["p_control"].to_numpy() > cfg.idle.default_threshold
+    ax.plot(t, timeline["p_control"], color="#2ca02c", lw=0.8, label="P(control)")
+    ax.plot(t, timeline["p_right"], color="#1f77b4", lw=0.8, alpha=0.7, label="P(right)")
+    ax.fill_between(t, 0, 1, where=is_open, color="#2ca02c", alpha=0.12, label="above threshold")
+    ax.axhline(cfg.idle.default_threshold, color="#2ca02c", lw=0.8, ls=":")
+    ax.set(
+        xlabel="Time in run (s)",
+        ylabel="Probability",
+        ylim=(0, 1),
+        xlim=(t[0], min(t[-1], t[0] + 90)),
+    )
+    ax.set_title("Example run of the test day (first 90 s)", fontsize=9)
+    ax.legend(frameon=False, fontsize=7, loc="upper right", ncol=3)
+    return _save(fig, path)
