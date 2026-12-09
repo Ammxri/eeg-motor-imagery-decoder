@@ -103,6 +103,6 @@ def test_idle_figure(cfg, tmp_path):
 @pytest.mark.slow
 def test_idle_subject_1(cfg):
     out = idle.process_subject_idle(cfg, "bnci2014_001", 1)
-    assert out["detector_cv"] > 0.65
+    assert out["detector_cv"] > 0.55  # balanced accuracy, chance 0.5
     scores = pd.DataFrame(out["scores"]).groupby("threshold").mean(numeric_only=True)
     assert scores["rest_open_share"].iloc[-1] < scores["rest_open_share"].iloc[0]

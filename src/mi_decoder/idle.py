@@ -227,7 +227,11 @@ def calibrate_gated(
     detector = make_lda_pipeline(cfg.csp.n_components, cfg.csp.reg, rank)
     direction = make_lda_pipeline(cfg.csp.n_components, cfg.csp.reg, rank)
     with mne.utils.use_log_level("warning"):
-        detector_cv = cross_val_score(detector, X, y, groups=groups, cv=GroupKFold(5)).mean()
+        # balanced accuracy: there are about three control windows per rest window, so plain
+        # accuracy would reward always answering "control" (chance stays 0.5 this way)
+        detector_cv = cross_val_score(
+            detector, X, y, groups=groups, cv=GroupKFold(5), scoring="balanced_accuracy"
+        ).mean()
         detector.fit(X, y)
         direction.fit(X_control, y_direction)
     return GatedDecoders(detector, direction, sos, sfreq, X.shape[1], float(detector_cv))
@@ -311,7 +315,10 @@ def run_idle(
                 "control_span_s": cfg.idle.control_span,
                 "default_threshold": cfg.idle.default_threshold,
             },
-            detector_cv={"mean": float(np.mean([o["detector_cv"] for o in valid]))},
+            detector_cv={
+                "mean": float(np.mean([o["detector_cv"] for o in valid])),
+                "metric": "balanced accuracy, GroupKFold(5) over trials of day 1",
+            },
             default_operating_point={k: float(v) for k, v in default.items()},
             without_gate={"rest_open_share": 1.0, "note": "every update issues a command"},
         )
