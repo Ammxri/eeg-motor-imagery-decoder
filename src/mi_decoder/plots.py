@@ -383,15 +383,19 @@ def plot_idle(curve: pd.DataFrame, timeline: pd.DataFrame, cue_times: list[float
     ax.plot(x, y, marker="o", color="k", ms=4)
     default = np.isclose(curve.index, cfg.idle.default_threshold)
     ax.plot(x[default], y[default], marker="o", color="#d62728", ms=8, ls="none")
-    # label every second threshold and the default; neighbouring points crowd at the top
-    for i, (threshold, row) in enumerate(curve.iterrows()):
-        if i % 2 == 0 or np.isclose(threshold, cfg.idle.default_threshold):
+    # label the default and every point that is not crowded by an already labelled one
+    span_x, span_y = np.ptp(x) or 1.0, np.ptp(y) or 1.0
+    order = sorted(curve.index, key=lambda t: not np.isclose(t, cfg.idle.default_threshold))
+    labelled: list[tuple[float, float]] = []
+    for threshold in order:
+        px, py = (
+            curve.loc[threshold, "false_activations_per_min"],
+            curve.loc[threshold, "true_activation_rate"],
+        )
+        if all(abs(px - lx) / span_x > 0.08 or abs(py - ly) / span_y > 0.08 for lx, ly in labelled):
+            labelled.append((px, py))
             ax.annotate(
-                f"{threshold:.2f}",
-                (row["false_activations_per_min"], row["true_activation_rate"]),
-                fontsize=7,
-                xytext=(4, -9),
-                textcoords="offset points",
+                f"{threshold:.2f}", (px, py), fontsize=7, xytext=(4, -9), textcoords="offset points"
             )
     ax.set(xlabel="False activations per minute of rest", ylabel="Trials with an activation")
     ax.set_title(
@@ -420,6 +424,6 @@ def plot_idle(curve: pd.DataFrame, timeline: pd.DataFrame, cue_times: list[float
     )
     ax.axhline(cfg.idle.default_threshold, color="#2ca02c", lw=0.8, ls=":")
     ax.set(xlabel="Time in run (s)", ylabel="Probability", ylim=(0, 1), xlim=(t[0], end))
-    ax.set_title("Example run of the test day (first 90 s)", fontsize=9)
-    ax.legend(frameon=False, fontsize=7, loc="lower right", ncol=4)
+    ax.set_title("Example run of the test day (first 90 s)", fontsize=9, loc="right")
+    ax.legend(frameon=False, fontsize=7, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=4)
     return _save(fig, path)
