@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mi-decoder"
-version = "1.0.0"
+version = "1.1.0"
 description = "Motor-imagery EEG decoding (left vs. right hand) with MNE-Python, CSP + LDA/SVM and EEGNet, evaluated honestly."
 readme = "README.md"
 license = "MIT"

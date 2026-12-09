@@ -6,8 +6,8 @@ authors:
   - family-names: Ahad
     given-names: Ammar
     affiliation: "Hochschule Trier (Germany)"
-version: 1.0.0
-date-released: 2026-12-01
+version: 1.1.0
+date-released: 2026-12-09
 license: MIT
 keywords:
   - eeg
