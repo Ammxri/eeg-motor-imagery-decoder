@@ -17,6 +17,8 @@ channels cannot decode hand motor imagery.
 
 from __future__ import annotations
 
+import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
 
@@ -167,6 +169,23 @@ def render_video(frames: pd.DataFrame, cfg: Config, title: str, path: Path) -> P
     return path
 
 
+def render_preview(video: Path, start_s: float, seconds: float, path: Path) -> Path | None:
+    """Short GIF cut from the video for the README (GitHub does not play repository MP4s inline).
+
+    Returns ``None`` without ffmpeg or when the video is already a GIF.
+    """
+    ffmpeg = shutil.which(plt.rcParams["animation.ffmpeg_path"])
+    if ffmpeg is None or video.suffix != ".mp4":
+        return None
+    graph = (
+        "fps=10,scale=640:-1:flags=lanczos,split[a][b];"
+        "[a]palettegen=max_colors=64[p];[b][p]paletteuse=dither=none"
+    )
+    command = [ffmpeg, "-loglevel", "error", "-y", "-ss", f"{start_s:.2f}", "-t", f"{seconds:g}"]
+    subprocess.run([*command, "-i", str(video), "-vf", graph, str(path)], check=True)
+    return path
+
+
 def run_demo(
     cfg: Config, *, realtime: bool = False, output_dir: Path | None = None
 ) -> dict[str, Any]:
@@ -187,10 +206,17 @@ def run_demo(
     )
     video = render_video(frames, cfg, title, out / "closed_loop_demo.mp4")
     shown = frames[frames["time_s"] <= frames["time_s"].iloc[0] + cfg.demo.seconds]
+    # preview: 15 s of the video, starting one second before the first cue
+    first_cue = shown.loc[shown["target"].notna(), "time_s"]
+    start = (
+        max(0.0, float(first_cue.iloc[0] - frames["time_s"].iloc[0]) - 1) if len(first_cue) else 0
+    )
+    preview = render_preview(video, start, 15, out / "closed_loop_demo_preview.gif")
     summary = {
         "subject": cfg.demo.subject,
         "run": cfg.demo.run,
         "video": video.name,
+        "preview": preview.name if preview else None,
         "seconds_shown": cfg.demo.seconds,
         "whole_run": {k: int((frames["outcome"] == k).sum()) for k in ("hit", "miss", "timeout")},
         "shown": {k: int((shown["outcome"] == k).sum()) for k in ("hit", "miss", "timeout")},

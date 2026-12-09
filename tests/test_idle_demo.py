@@ -70,6 +70,11 @@ def test_video_is_rendered(cfg, tmp_path):
     frames = demo.simulate_cursor(outputs, cues, 10.0, c)
     path = demo.render_video(frames, c, "test", tmp_path / "demo.mp4")
     assert path.is_file() and path.stat().st_size > 1000
+    preview = demo.render_preview(path, 0.5, 1, tmp_path / "preview.gif")
+    if path.suffix == ".mp4":  # ffmpeg available
+        assert preview is not None and preview.stat().st_size > 1000
+    else:
+        assert preview is None
 
 
 def test_idle_figure(cfg, tmp_path):
