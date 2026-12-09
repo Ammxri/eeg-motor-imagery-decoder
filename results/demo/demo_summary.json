@@ -14,7 +14,7 @@
     "miss": 0,
     "timeout": 3
   },
-  "latency_ms_median": 2.059650003502611,
-  "detector_cv": 0.8002752825268038,
+  "latency_ms_median": 2.595750003820285,
+  "detector_cv": 0.6433876468359228,
   "note": "replayed recording; the participant did not see the feedback"
 }
