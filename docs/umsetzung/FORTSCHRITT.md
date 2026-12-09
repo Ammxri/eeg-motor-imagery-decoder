@@ -1,6 +1,6 @@
 # Fortschritt – EEG Motor-Imagery Decoder
 
-Freigabemodus A (A-01). Git: Arbeitszweig `dev`, Feature-Branches `feat/step-NN-…`, Tags `step-01` … `step-10`;
+Freigabemodus A (A-01). Git: Arbeitszweig `dev`, Feature-Branches `feat/step-NN-…`, Tags `step-01` … `step-13`;
 `main` erhält den Stand zur Abnahme. Kein Push ohne Freigabe.
 
 ## Phasen
@@ -30,6 +30,29 @@ Freigabemodus A (A-01). Git: Arbeitszweig `dev`, Feature-Branches `feat/step-NN-
 Werte: mittlere Accuracy ± SD über Probanden, p = einseitiger Wilcoxon gegen 0,5 (Quelle: `results/*/*/summary.json`).
 Permutationstest (CSP + LDA): A full 26 von 106 Probanden signifikant (200 Permutationen), B full 9 von 9.
 LDA/SVM-Zahlen des Gate-2-Laufs (ohne EEGNet, vor A-15) und des Endlaufs sind identisch (NFR-01).
+
+## Erweiterung nach v1.0.0 (D-02, 09.12.2026)
+
+| Schritt | Inhalt | Tag | Ergebnis |
+|---|---|---|---|
+| X-02 | LOSO + Literaturvergleich (`cross_subject.py`, `literature.py`) | `step-11` | siehe Tabelle unten; README „Honest test“ |
+| X-03 | Pseudo-online (`online.py`) | `step-12` | Online 0,771 ± 0,153 vs. offline 0,785; Latenz Median 1,0 ms (p99 2,2 ms); Drift −0,026 pro Lauf |
+| X-04 | Idle-Erkennung (`idle.py`) | `step-12` | Gate: Befehle in Ruhe 100 % → 23 %, 5,2 Fehlauslösungen/min, Aktivierung 89 %, Latenz 1,25 s |
+| X-05 | Closed-Loop-Demo (`demo.py`) | `step-12` | Proband 3, Lauf 1: 15 Treffer, 1 Fehltreffer, 8 ohne Ziel; mp4 3,8 MB, GIF 1,1 MB |
+| – | README, Interpretation, Doku | `step-13` | – |
+
+LOSO-Endläufe (alle von einem sauberen Stand, Revision im jeweiligen `summary.json`):
+
+| Lauf | Probanden | Laufzeit | CSP + LDA | CSP + SVM | EA + CSP + LDA | EEGNet |
+|---|---|---|---|---|---|---|
+| physionet loso-full | 106 | 200,8 min | 0,582 | 0,580 | 0,652 | 0,579 |
+| physionet loso-wang2020-full | 106 | 44,2 min | 0,518 | – | 0,676 | 0,827 |
+| bnci2014_001 loso-full | 9 | 42,3 min | 0,611 | 0,602 | 0,703 | 0,698 |
+| bnci2014_001 loso-hewu2020-full | 9 | 0,8 min | 0,674 | – | 0,694 | – |
+
+Literaturvergleich: bei nahem Protokoll Abweichung ≤ 0,01 (He & Wu CSP + LDA, Lotte & Guan, Junqueira et al.,
+Wang et al.), EA −0,04 (etwa ein Standardfehler bei 9 Probanden). Die 0,827 mit Wang-Protokoll ist breitbandig und
+nicht auf Artefakte geprüft (README, Limitations). Pseudo-online 4,0 min, Idle 8,0 min (je 9 Probanden).
 
 ## Tests
 

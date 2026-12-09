@@ -7,7 +7,9 @@
 
 **Decoding imagined left- vs. right-hand movements from EEG with a classical band-pass → CSP → LDA/SVM pipeline,
 compared with EEGNet, evaluated within subjects with nested cross-validation, permutation tests and group
-statistics on two public datasets.**
+statistics on two public datasets.** Then the harder questions: how well does it work on people it has never seen,
+compared with published numbers; what happens when the recordings arrive as a live stream; can it tell when nobody
+wants to steer; and a short closed-loop demo.
 
 ## Results
 
@@ -69,6 +71,163 @@ More figures (filter response, ERD/ERS maps, CSP patterns, confusion matrix, dec
 curves) are in [`results/physionet/full/figures/`](results/physionet/full/figures/) and
 [`results/bnci2014_001/full/figures/`](results/bnci2014_001/full/figures/).
 
+## Honest test: new people and published numbers
+
+The tables above train and test on the same person. A BCI that a new user can pick up without a calibration session
+has to work on people it has never seen. **Leave-one-subject-out (LOSO)** trains on all other subjects and tests on
+every trial of the held-out one (`python -m mi_decoder loso --dataset <name> --mode full`). EEGNet on dataset A uses
+five folds over subjects instead of one network per subject (every subject is still tested by a network that never
+saw it; `metadata.eegnet_split` in `summary.json`).
+
+| Dataset | Protocol | Model | LOSO accuracy | Median | Subjects above chance | Group p |
+|---|---|---|---|---|---|---|
+| A | ours (1–2 s, 8–30 Hz) | CSP + LDA | 0.582 ± 0.114 | 0.556 | 34 / 106 | < 0.001 |
+| A | ours (1–2 s, 8–30 Hz) | CSP + SVM | 0.580 ± 0.113 | 0.556 | 28 / 106 | < 0.001 |
+| A | ours (1–2 s, 8–30 Hz) | EA + CSP + LDA | 0.652 ± 0.132 | 0.644 | 56 / 106 | < 0.001 |
+| A | ours (1–2 s, 8–30 Hz) | EEGNet | 0.579 ± 0.097 | 0.578 | 29 / 106 | < 0.001 |
+| A | as Wang 2020 (0–3 s, broadband) | CSP + LDA | 0.518 ± 0.076 | 0.517 | 8 / 106 | 0.015 |
+| A | as Wang 2020 (0–3 s, broadband) | EA + CSP + LDA | 0.676 ± 0.122 | 0.674 | 68 / 106 | < 0.001 |
+| A | as Wang 2020 (0–3 s, broadband) | EEGNet | 0.827 ± 0.118 | 0.844 | 99 / 106 | < 0.001 |
+| B | ours (0.5–2.5 s, 8–30 Hz) | CSP + LDA | 0.611 ± 0.141 | 0.552 | 5 / 9 | 0.004 |
+| B | ours (0.5–2.5 s, 8–30 Hz) | CSP + SVM | 0.602 ± 0.108 | 0.573 | 6 / 9 | 0.002 |
+| B | ours (0.5–2.5 s, 8–30 Hz) | EA + CSP + LDA | 0.703 ± 0.111 | 0.663 | 9 / 9 | 0.002 |
+| B | ours (0.5–2.5 s, 8–30 Hz) | EEGNet | 0.698 ± 0.141 | 0.729 | 8 / 9 | 0.004 |
+| B | as He & Wu 2020 (session 1, 0.5–3.5 s) | CSP + LDA | 0.674 ± 0.157 | 0.646 | 5 / 9 | 0.004 |
+| B | as He & Wu 2020 (session 1, 0.5–3.5 s) | EA + CSP + LDA | 0.694 ± 0.119 | 0.681 | 8 / 9 | 0.002 |
+
+"Subjects above chance": accuracy above the binomial threshold for that subject's number of trials (p < 0.05).
+**EA + CSP + LDA** adds Euclidean alignment (He & Wu, 2020): every subject's trials are whitened with that subject's
+own mean covariance. This needs unlabelled trials of the new user, i.e. a short recording without labels; it is
+reported separately and never mixed with the calibration-free models.
+
+The same subjects, within-subject vs. LOSO (paired Wilcoxon):
+
+* A, CSP + LDA: +0.011 with LOSO (55 subjects better, 50 worse; p = 0.354)
+* A, CSP + SVM: +0.019 with LOSO (63 subjects better, 42 worse; p = 0.057)
+* A, EEGNet: +0.054 with LOSO (74 subjects better, 31 worse; p < 0.001)
+* B, CSP + LDA: -0.174 with LOSO (0 subjects better, 8 worse; p = 0.008)
+* B, CSP + SVM: -0.159 with LOSO (0 subjects better, 9 worse; p = 0.004)
+* B, EEGNet: -0.036 with LOSO (4 subjects better, 5 worse; p = 0.496)
+
+**Published numbers on the same public data** (`python -m mi_decoder compare`; source, page or table and the
+protocol differences that remain are listed in [`results/literature_comparison.md`](results/literature_comparison.md)):
+
+| Dataset | Evaluation | Published model | Metric | Published | Ours (run, model, n) | Δ |
+|---|---|---|---|---|---|---|
+| physionet | across subjects (5-fold over subjects) | EEGNet | accuracy | 0.824 | 0.827 (`physionet/loso-wang2020-full`, eegnet, n = 106) | +0.003 |
+| physionet | across subjects (5-fold over subjects) | EEGNet | accuracy | 0.799 | 0.579 (`physionet/loso-full`, eegnet, n = 106) | -0.220 |
+| physionet | across subjects (five 80/20 splits by subject) | CNN (Dose et al.) | accuracy | 0.801 | 0.827 (`physionet/loso-wang2020-full`, eegnet, n = 106) | +0.026 |
+| physionet | within subject (MOABB within-session CV) | CSP family (mean of several CSP pipelines) | accuracy | 0.604 | 0.570 (`physionet/full`, csp_lda, n = 106) | -0.034 |
+| physionet | within subject (MOABB within-session 5-fold) | CSP + LDA | roc_auc | 0.657 | 0.586 (`physionet/full`, csp_lda, n = 106) | -0.071 |
+| physionet | within subject (MOABB within-session 5-fold) | EEGNet-8,2 | roc_auc | 0.596 | 0.525 (`physionet/full`, eegnet, n = 106) | -0.071 |
+| bnci2014_001 | leave one subject out | CSP + LDA | accuracy | 0.677 | 0.674 (`bnci2014_001/loso-hewu2020-full`, csp_lda, n = 9) | -0.004 |
+| bnci2014_001 | leave one subject out | EA + CSP + LDA | accuracy | 0.735 | 0.694 (`bnci2014_001/loso-hewu2020-full`, ea_csp_lda, n = 9) | -0.042 |
+| bnci2014_001 | leave one subject out | deep networks (mean of EEGNet, DeepNet, ShallowNet) | accuracy | 0.689 | 0.698 (`bnci2014_001/loso-full`, eegnet, n = 9) | +0.008 |
+| bnci2014_001 | across sessions (train session 1, test session 2) | CSP + LDA | accuracy | 0.780 | 0.785 (`bnci2014_001/full`, csp_lda, n = 9) | +0.005 |
+
+What the comparison says:
+
+* **Where the protocol is close, we land on the published numbers.** CSP + LDA with LOSO on dataset B:
+  0.674 vs. 0.677 (He & Wu). CSP + LDA across sessions:
+  0.785 vs. 0.780 (Lotte & Guan). EEGNet with LOSO on B:
+  0.698 vs. 0.689 (Junqueira et al., mean of three networks). EEGNet
+  across PhysioNet subjects: 0.827 vs. 0.824 (Wang et al.). This makes a
+  gross error unlikely: a leak from test into training data would push our numbers clearly above the published ones.
+* **The largest gap under a close protocol is Euclidean alignment on B**:
+  0.694 vs. 0.735. With 9 subjects the standard
+  error of our mean is about 0.04, so the gap is about one standard error. The remaining
+  protocol difference (causal vs. zero-phase filter) does not obviously explain it; we did not chase it further.
+* **The 0.83 on PhysioNet needs a caveat.** It uses the first 3 s
+  after the cue without a band-pass filter. On the same subjects with our 1–2 s, 8–30 Hz window EEGNet reaches
+  0.579. Dose et al. report that the filters their network learned on
+  this data look like muscle and eye artefacts. Part of the 0.83
+  may therefore come from eye or muscle activity in the seconds after the cue rather than from the motor cortex. We
+  have not tested this (for example by removing eye components first), so it stays open. The 1-s Wang row
+  (0.799 vs. 0.579) is not comparable for the same reason: their window
+  position is not stated and their signal is broadband.
+* CSP + LDA on the broadband 3-s signal falls to 0.518. Without a
+  band-pass filter the variance CSP works on is dominated by slow, large signals that differ from person to person;
+  per-subject alignment removes much of that and lifts it to 0.676.
+* The MOABB within-subject values are 0.03–0.07 above ours. MOABB uses whole 3-s trials; we use a 1-s window.
+* **Whether LOSO costs accuracy depends on how much data one person has.** In dataset A (~45 trials per person) the
+  105 other subjects are worth more than a person's own few trials: LOSO is on par for CSP
+  (+0.011) and better for EEGNet
+  (+0.054). In dataset B (144 trials per person, from
+  another day) LOSO costs CSP + LDA 0.17 and EEGNet only
+  0.04 (p = 0.496).
+  Alignment closes most of the CSP gap: 0.703 with EA vs.
+  0.785 within subject.
+* **For a new user without any data from them**, CSP + LDA beats chance for 5 of
+  9 subjects in B and 34 of 106 in A. A short
+  unlabelled recording for alignment raises that to 9 of 9 and
+  56 of 106.
+
+<p align="center">
+  <img src="results/figures/literature_comparison.png" width="760" alt="Our accuracies next to the published values">
+</p>
+
+## Pseudo-online: the recordings as a live stream
+
+`python -m mi_decoder online --mode full` replays dataset B as if it came from an amplifier. Decoders are calibrated
+on day 1 (CSP + LDA on 1-s windows; cross-validated window accuracy 0.69). Day 2 then arrives run by run in
+40-ms packets: the stream is filtered causally (Butterworth band-pass 8-30 Hz, order 4, causal), the last 1 s are kept in a
+ring buffer and P(right) is updated every 100 ms. Tests check that the stream produces exactly the same signal
+for any packet size and never uses a future sample.
+
+* **Accuracy:** the mean output 1–4 s after the cue decides a trial: 0.771 ± 0.153 over
+  9 subjects (offline with a zero-phase filter and a fixed window: 0.785). A single output is
+  right most often 1.5 s after the cue (0.768).
+* **Latency:** one packet takes 1.0 ms to process (median; 99th percentile 2.2 ms), far below the
+  100-ms update step. The delay that matters comes from the signal processing: the causal filter delays the
+  12-Hz mu rhythm by 53 ms, and a 1-s window looks on average 500 ms into the past.
+* **Drift:** over the six runs of day 2 the accuracy goes from 0.83 to 0.69 (-0.026 per run), and the
+  output at rest, before the cue, is not centred: mean P(right) − 0.5 lies between +0.07 and +0.12 per run.
+  A decoder calibrated once does not stay calibrated.
+
+<p align="center">
+  <img src="results/bnci2014_001/online-full/figures/online.png" width="900" alt="Online accuracy over the trial, latency per packet, drift over the runs">
+</p>
+
+## Idle detection: knowing when nobody wants to steer
+
+A left/right decoder answers "left" or "right" all the time, also while the user rests. A second CSP + LDA model,
+trained on day 1 to tell imagery (0.5–4 s after the cue) from rest (before the cue and after the trial),
+gates the first one: a command is issued only while its smoothed P(control) has stayed above a threshold for
+3 updates (0.3 s). The detector itself is weak: balanced accuracy on day 1 (cross-validated over
+trials, chance 0.5) is 0.63; rest and imagery are much harder to tell apart with CSP than left and right.
+`python -m mi_decoder idle --mode full`, 9 subjects, day 2:
+
+| | Without gate | With gate (threshold 0.8) |
+|---|---|---|
+| Share of rest time in which commands are issued | 100 % | 23 % |
+| False activations (gate opens during rest) per minute of rest | – | 5.2 |
+| Trials in which the gate opens during imagery | 100 % | 89 % |
+| Time from cue to the first command (median) | immediate | 1.25 s |
+| Commands in the cued direction while the gate is open | – | 71 % |
+
+The gate removes about 77 % of the unintended commands, but 5.2 false activations per minute of rest are far
+too many for practical use. The operating curve shows the trade-off: a stricter threshold lowers false activations
+and misses more trials.
+
+<p align="center">
+  <img src="results/bnci2014_001/idle-full/figures/idle.png" width="900" alt="Operating curve of the idle detector and an example run with the gate">
+</p>
+
+## Closed-loop demo
+
+<p align="center">
+  <img src="results/demo/closed_loop_demo_preview.gif" width="640" alt="A ball moved left or right by the decoded EEG; the gate decides whether it moves at all">
+</p>
+
+`python -m mi_decoder demo` calibrates on day 1 of subject 3 (dataset B), replays run 1 of day 2 through the
+gated decoders and moves a ball: right when P(right) is high, left when it is low, and not at all while the gate is
+closed. The ball returns to the centre at every cue; touching the cued target is a hit. Full video (60 s):
+[`results/demo/closed_loop_demo.mp4`](results/demo/closed_loop_demo.mp4). In the whole run: 15 hits, 1 miss,
+8 trials without reaching a target.
+
+This is a replay of a recording: the participant never saw this ball, so it shows that the processing chain works
+in real time, not how well someone could control it with feedback.
+
 ## Method
 
 ```mermaid
@@ -127,6 +286,11 @@ Other commands:
 python -m mi_decoder run --dataset bnci2014_001 --mode full   # dataset B
 python -m mi_decoder run --dataset physionet --mode full --no-eegnet
 python -m mi_decoder reference                                 # reproduce the official MNE CSP example only
+python -m mi_decoder loso --dataset physionet --mode full       # leave-one-subject-out (--protocol wang2020)
+python -m mi_decoder compare                                   # our numbers next to the published ones
+python -m mi_decoder online --mode full                        # pseudo-online replay of dataset B
+python -m mi_decoder idle --mode full                          # idle detection (rest vs. control gate)
+python -m mi_decoder demo                                      # closed-loop demo video
 pip install -r requirements-dev.lock && pytest                 # tests (some download subject 1)
 ```
 
@@ -144,13 +308,21 @@ src/mi_decoder/
   models.py                 CSP+LDA, nested CSP+SVM, EEGNet
   evaluation.py             cross-validation, metrics, permutation and Wilcoxon tests, decoding over time
   pipeline.py               end-to-end run over all subjects, result files
+  cross_subject.py          leave-one-subject-out, Euclidean alignment, literature protocols
+  literature.py             comparison with configs/published.yaml
+  online.py                 causal filter, ring buffer, streaming decoder, replay, latency and drift
+  idle.py                   rest-vs-control detector, gate, operating curve
+  demo.py                   closed-loop demo video
   plots.py                  figures
   reference.py              reproduction of the official MNE CSP example (plausibility check)
   __main__.py               command line
+configs/published.yaml      published values with source, location in the paper and protocol differences
 notebooks/01_mi_decoding.ipynb   narrative walk-through (quick mode)
 tests/                      unit tests on synthetic data, leakage test, integration test on subject 1
 results/<dataset>/<mode>/   metrics_per_subject.csv, model_comparison.csv, hyperparameters.csv,
                             time_resolved_accuracy.csv, excluded_subjects.csv, summary.json, figures/
+results/<dataset>/loso-*/   leave-one-subject-out per protocol; online-*/, idle-*/ for dataset B
+results/demo/               demo video, preview, frames and summary
 docs/umsetzung/             requirements matrix, decisions and progress log (German)
 ```
 
@@ -159,13 +331,19 @@ docs/umsetzung/             requirements matrix, decisions and progress log (Ger
 * **Few trials per subject:** dataset A has about 45 trials per subject, so single-subject accuracies are noisy
   (by chance alone, 0.64 is reached in 5 % of cases). EEGNet in particular has only about 36 training
   trials per fold.
-* **Offline analysis:** epochs are cut around known cues and filtered with a non-causal filter; nothing here was
-  run as a closed-loop, online BCI.
+* **Replay, not a live BCI:** the main tables use epochs cut around known cues and a non-causal filter. The
+  pseudo-online part streams the same recordings causally, but no participant ever saw the decoder's output, so
+  nothing here shows how well someone could control it with feedback.
+* **Idle detection is not good enough yet:** with the default threshold the gate still opens several times per
+  minute of rest; it shows the problem and the trade-off, not a solution.
 * **No clinical claim:** research and learning demonstration on public data from healthy participants; not a
   medical device.
 * **Large differences between subjects:** many subjects stay at chance ("BCI inefficiency"); the group statistics
   above hide this spread, the per-subject figure shows it.
-* **Within-subject only:** no cross-subject training or transfer learning; no models beyond the defined grids.
+* **Cross-subject without fine-tuning:** LOSO trains one model on everyone else; the only adaptation is Euclidean
+  alignment. Published comparisons differ in details that are listed next to every number.
+* **Broadband results are not checked for artefacts:** the 0.83
+  with the Wang 2020 protocol uses unfiltered 3-s trials; whether eye or muscle activity contributes was not tested.
 
 ## References
 
@@ -182,6 +360,13 @@ docs/umsetzung/             requirements matrix, decisions and progress log (Ger
 * Combrisson, E., & Jerbi, K. (2015). Exceeding chance level by chance: The caveat of theoretical chance levels in
   brain signal classification and statistical assessment of decoding accuracy. *Journal of Neuroscience Methods*,
   250, 126–136.
+* He, H., & Wu, D. (2020). Transfer learning for brain–computer interfaces: a Euclidean space data alignment
+  approach. *IEEE Transactions on Biomedical Engineering*, 67(2), 399–410. doi:10.1109/TBME.2019.2913914
+* Lotte, F., & Guan, C. (2011). Regularizing common spatial patterns to improve BCI designs: unified theory and new
+  algorithms. *IEEE Transactions on Biomedical Engineering*, 58(2), 355–362. doi:10.1109/TBME.2010.2082539
+* Further sources of the published numbers (Wang et al. 2020; Dose et al. 2018; Chevallier et al. 2024; Junqueira
+  et al. 2024; Vasques et al. 2026) are listed with page and table in
+  [`results/literature_comparison.md`](results/literature_comparison.md).
 
 **Datasets**
 

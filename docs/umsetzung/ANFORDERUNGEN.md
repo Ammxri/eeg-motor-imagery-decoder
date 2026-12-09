@@ -62,10 +62,10 @@ Stand: 30.11.2026.
 
 | ID | Anforderung | Status | Nachweis |
 |---|---|---|---|
-| X-02 | Ehrlicher Test: Leave-one-subject-out + Vergleich mit publizierten Werten (Ziel 14.12.2026) | in Arbeit | `cross_subject.py`, `literature.py`, `configs/published.yaml`; Ergebnisse `results/<ds>/loso-*`, `results/literature_comparison.*` |
-| X-03 | Pseudo-online: Aufnahmen als Live-Stream, Sliding Window, Latenz und Drift | in Arbeit | `online.py`; `results/bnci2014_001/online-*` |
-| X-04 | Idle-Erkennung: erkennen, wann niemand steuern will | in Arbeit | `idle.py`; `results/bnci2014_001/idle-*` |
-| X-05 | Closed-Loop-Demo: dekodiertes Signal bewegt etwas, kurzes Video | in Arbeit | `demo.py`; `results/demo/closed_loop_demo.mp4` |
+| X-02 | Ehrlicher Test: Leave-one-subject-out + Vergleich mit publizierten Werten (Ziel 14.12.2026) | erfüllt (09.12.2026) | `cross_subject.py`, `literature.py`, `configs/published.yaml`; LOSO auf A (106) und B (9), je eigenes und Literatur-Protokoll; 10 publizierte Werte mit Fundstelle; bei nahem Protokoll Abweichung ≤ 0,01 außer EA (−0,04); README-Abschnitt „Honest test“ |
+| X-03 | Pseudo-online: Aufnahmen als Live-Stream, Sliding Window, Latenz und Drift | erfüllt (09.12.2026) | `online.py`; `results/bnci2014_001/online-full`: Online 0,771 vs. offline 0,785, Latenz Median 1,0 ms, Drift −0,026 pro Lauf |
+| X-04 | Idle-Erkennung: erkennen, wann niemand steuern will | erfüllt (09.12.2026), Ergebnis schwach | `idle.py`; `results/bnci2014_001/idle-full`: Gate senkt Befehle in Ruhe auf 23 %, aber 5,2 Fehlauslösungen pro Minute; Detektor balanced accuracy 0,63 |
+| X-05 | Closed-Loop-Demo: dekodiertes Signal bewegt etwas, kurzes Video | erfüllt (09.12.2026) | `demo.py`; `results/demo/closed_loop_demo.mp4` (60 s, 3,8 MB) und GIF-Vorschau; Replay, kein Live-Feedback (A-29) |
 
 ## Abnahme
 
