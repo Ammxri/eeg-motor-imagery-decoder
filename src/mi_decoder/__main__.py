@@ -28,6 +28,7 @@ import sys
 from mi_decoder.config import MODES, load_config
 from mi_decoder.cross_subject import run_loso
 from mi_decoder.data import download
+from mi_decoder.literature import to_markdown, write_comparison
 from mi_decoder.pipeline import run_dataset
 from mi_decoder.reference import run_reference_check
 from mi_decoder.utils import setup_logging
@@ -52,6 +53,7 @@ def _parser() -> argparse.ArgumentParser:
     fetch.add_argument("--mode", default="quick", choices=MODES)
 
     sub.add_parser("reference", help="reproduce the official MNE CSP example (Gate 1)")
+    sub.add_parser("compare", help="our results next to published ones (configs/published.yaml)")
     return parser
 
 
@@ -75,6 +77,11 @@ def main(argv: list[str] | None = None) -> int:
         result = run_reference_check(cfg.reference)
         print(json.dumps(result.to_dict(), indent=2))
         return 0 if result.passed else 1
+
+    if args.command == "compare":
+        table = write_comparison(cfg.results_dir)
+        print(to_markdown(table))
+        return 0
 
     dataset = cfg.dataset(args.dataset)
     if args.command == "download":

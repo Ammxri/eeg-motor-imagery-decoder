@@ -300,3 +300,24 @@ def plot_loso_vs_within(paired: pd.DataFrame, threshold: float, path: Path):
     axes[0][0].set_ylabel("Leave-one-subject-out accuracy")
     fig.suptitle("Trained on the same person (x) vs. on all other people (y)", y=1.02)
     return _save(fig, path)
+
+
+def plot_literature(table: pd.DataFrame, path: Path):
+    """Plot the published value (black) and ours (blue) for every literature yardstick."""
+    labels = [f"{r.dataset}: {r.model}\n{r.evaluation} [{r.metric}]" for r in table.itertuples()]
+    positions = np.arange(len(table))[::-1]
+    fig, ax = plt.subplots(figsize=(8.5, 0.62 * len(table) + 1.2))
+    for pos, r in zip(positions, table.itertuples(), strict=True):
+        if not np.isnan(r.ours):
+            ax.plot([r.published, r.ours], [pos, pos], color="#c7c7c7", lw=2, zorder=1)
+            ax.scatter(r.ours, pos, color="#1f77b4", s=45, zorder=3)
+        ax.scatter(r.published, pos, color="k", marker="D", s=35, zorder=2)
+    ax.scatter([], [], color="k", marker="D", label="published")
+    ax.scatter([], [], color="#1f77b4", label="ours (closest protocol)")
+    ax.axvline(0.5, color="k", lw=0.8, ls="--")
+    ax.set_yticks(positions, labels, fontsize=7.5)
+    ax.set(xlim=(0.4, 1.0), xlabel="Accuracy or ROC-AUC (mean over subjects)")
+    ax.set_title("Our results next to published numbers (protocol differences in the table)")
+    ax.legend(frameon=False, loc="lower right", fontsize=8)
+    ax.grid(axis="x", alpha=0.3)
+    return _save(fig, path)

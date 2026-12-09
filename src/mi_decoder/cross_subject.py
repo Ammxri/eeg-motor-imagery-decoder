@@ -282,7 +282,12 @@ def _eegnet_fold(
 
 
 def evaluate_eegnet(
-    cfg: Config, X: np.ndarray, y: np.ndarray, groups: np.ndarray, sfreq: float
+    cfg: Config,
+    X: np.ndarray,
+    y: np.ndarray,
+    groups: np.ndarray,
+    sfreq: float,
+    n_jobs: int = -1,
 ) -> tuple[list[dict[str, Any]], str]:
     """EEGNet across subjects: LOSO for few subjects, otherwise GroupKFold over subjects.
 
@@ -290,7 +295,8 @@ def evaluate_eegnet(
     on 106 subjects would mean 106 networks; with ``cross_subject.eegnet_outer_folds``
     = 5 every subject is still tested exactly once, by a network that never saw
     it (the scheme of Wang et al. 2020). With at most 10 subjects each subject
-    gets its own network (true LOSO).
+    gets its own network (true LOSO). Folds run in parallel (at most ``n_jobs``
+    processes), each with ``cpu_count // workers`` PyTorch threads.
 
     Returns
     -------
@@ -304,8 +310,9 @@ def evaluate_eegnet(
     splitter = LeaveOneGroupOut() if n_subjects <= 10 else GroupKFold(k)
     scheme = "LeaveOneGroupOut" if n_subjects <= 10 else f"GroupKFold({k})"
     splits = list(splitter.split(X, y, groups))
-    workers = min(len(splits), os.cpu_count() or 1)
-    threads = max(1, (os.cpu_count() or 1) // workers)
+    cpus = os.cpu_count() or 1
+    workers = min(len(splits), cpus if n_jobs < 1 else n_jobs)
+    threads = max(1, cpus // workers)
     folds = Parallel(n_jobs=workers)(
         delayed(_eegnet_fold)(cfg, i, train, test, X, y, groups, sfreq, threads)
         for i, (train, test) in enumerate(splits)
@@ -410,7 +417,7 @@ def run_loso(
                     for s in valid
                 )
             if "eegnet" in names:
-                eegnet_results, scheme = evaluate_eegnet(cfg, X, y, groups, sfreq)
+                eegnet_results, scheme = evaluate_eegnet(cfg, X, y, groups, sfreq, n_jobs)
                 summary["metadata"]["eegnet_split"] = scheme
                 by_subject = {r["subject"]: r for r in per_fold}
                 for r in eegnet_results:
