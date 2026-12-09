@@ -57,6 +57,12 @@ nicht auf Artefakte geprüft (README, Limitations). Pseudo-online 4,0 min, Idle 
 Tests nach dem Merge auf `dev` (09.12.2026, Auswahl wie in CI): 91 grün, Coverage 84 %, `ruff` grün. `online.py`
 und `idle.py` liegen in dieser Auswahl unter 50 %, weil ihre Probandentests Datensatz B brauchen (Marker `bnci`).
 
+Veröffentlichung v1.1.0: Version 1.1.0 in `pyproject.toml`, `__init__.py` und `CITATION.cff`; `main` per
+Fast-Forward auf `dev` (71711b7). Nach Freigabe (09.12.2026) `main`, `dev` und die Tags `step-11` … `step-13`,
+`v1.1.0` gepusht; CI für `main` und `dev` grün. Am 10.12.2026 Release „v1.1.0 – Leave-one-subject-out,
+pseudo-online, idle detection, closed-loop demo“ aus dem Tag `v1.1.0` angelegt (ohne Anhang, Guide privat nach
+D-01). README auf github.com geprüft: Tabellen, Abbildungen, GIF und Mermaid-Diagramm werden dargestellt.
+
 ## Tests
 
 Lokal (Windows 11, Python 3.13.7), Auswahl wie in CI (`-m "not bnci"`): 57 Tests grün, Coverage 97,5 %
