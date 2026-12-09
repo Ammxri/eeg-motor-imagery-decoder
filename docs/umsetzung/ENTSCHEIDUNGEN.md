@@ -178,7 +178,9 @@ dem Cue bzw. nach dem Imagery-Teil enden) von Steuerung (Imagery-Fenster). Komma
 P(control) 3 Updates in Folge über der Schwelle liegt. Glättung (EMA, 0,5 s) und Standardschwelle 0,8 wurden auf den
 quick-Probanden 1–3 gewählt, die auch im full-Lauf stecken; das schönt die full-Zahlen leicht. Deshalb wird die
 ganze Betriebskurve über alle Schwellen berichtet, nicht nur der gewählte Punkt. Fehlaktivierungen zählen
-Öffnungen des Gates in den Ruhespannen (1,5 s vor bis zum Cue und 5–6 s danach).
+Öffnungen des Gates in den Ruhespannen (1,5 s vor bis zum Cue und 5–6 s danach). Die Kreuzvalidierung des Detektors
+wird als Balanced Accuracy berichtet: Auf ein Ruhefenster kommen etwa drei Steuerfenster, einfache Accuracy hätte
+„immer Steuerung“ mit rund 0,76 belohnt (zuerst so berichtet, dann korrigiert; Proband 1: 0,79 → 0,62).
 
 **A-29 Demo als gekennzeichnete Wiedergabe (Schritt 5).** Die Demo bewegt einen Ball mit den gegateten Decodern auf
 einer aufgezeichneten Sitzung. Die Versuchsperson hat dieses Feedback nie gesehen; Video, README und Zusammenfassung
