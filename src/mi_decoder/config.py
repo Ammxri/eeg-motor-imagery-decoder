@@ -160,6 +160,45 @@ class CrossSubjectConfig:
 
 
 @dataclass(frozen=True)
+class OnlineConfig:
+    """Pseudo-online replay: causal filter, sliding window, update rate."""
+
+    dataset: str = "bnci2014_001"
+    quick_subjects: tuple[int, ...] = (1, 2, 3)
+    filter_order: int = 4
+    window: float = 1.0
+    step: float = 0.1
+    chunk: float = 0.04
+    train_window_ends: tuple[float, float] = (1.0, 4.0)
+    train_window_step: float = 0.25
+    decision_window: tuple[float, float] = (1.0, 4.0)
+
+
+@dataclass(frozen=True)
+class IdleConfig:
+    """Idle detection: rest-vs-control gate in front of the left/right decoder."""
+
+    rest_window_ends: tuple[float, ...] = (-0.5, 0.0, 5.0, 5.5)
+    rest_spans: tuple[tuple[float, float], ...] = ((-1.5, 0.0), (5.0, 6.0))
+    control_span: tuple[float, float] = (0.5, 4.0)
+    dwell: int = 3
+    smoothing: float = 0.5
+    threshold_grid: tuple[float, float, float] = (0.5, 0.96, 0.05)
+    default_threshold: float = 0.8
+
+
+@dataclass(frozen=True)
+class DemoConfig:
+    """Closed-loop demo video: which recording, how the ball moves."""
+
+    subject: int = 3
+    run: int = 0
+    seconds: float = 60.0
+    speed: float = 0.6
+    hit_level: float = 0.8
+
+
+@dataclass(frozen=True)
 class Config:
     """The complete configuration."""
 
@@ -174,6 +213,9 @@ class Config:
     eegnet: EEGNetConfig
     reference: ReferenceConfig
     cross_subject: CrossSubjectConfig
+    online: OnlineConfig
+    idle: IdleConfig
+    demo: DemoConfig
 
     def dataset(self, name: str) -> DatasetConfig:
         """Return the settings of one dataset or raise a helpful error."""
@@ -231,6 +273,14 @@ def _validate(cfg: Config) -> None:
         raise ValueError("cross_subject: a quick run needs more subjects than inner_folds")
     if loso.inner_folds < 2:
         raise ValueError("cross_subject.inner_folds must be at least 2")
+    online = cfg.online
+    if cfg.dataset(online.dataset).evaluation != "session":
+        raise ValueError("online.dataset needs two sessions (calibrate on one, replay the other)")
+    if not 0 < online.chunk <= online.step < online.window:
+        raise ValueError("online: need 0 < chunk <= step < window")
+    for span in (online.train_window_ends, online.decision_window):
+        if not 0 <= span[0] < span[1]:
+            raise ValueError(f"online: invalid time span {span} (seconds after the cue)")
     keys = {"dataset", "window", "bandpass", "sessions", "models", "source"}
     for name, proto in loso.protocols.items():
         if set(proto) != keys:
@@ -279,6 +329,9 @@ def load_config(path: str | Path | None = None) -> Config:
         "eegnet",
         "reference",
         "cross_subject",
+        "online",
+        "idle",
+        "demo",
     }
     unknown = sorted(set(raw) - top_level)
     if unknown:
@@ -303,6 +356,9 @@ def load_config(path: str | Path | None = None) -> Config:
         eegnet=_section(EEGNetConfig, raw.get("eegnet")),
         reference=_section(ReferenceConfig, raw.get("reference")),
         cross_subject=_section(CrossSubjectConfig, raw.get("cross_subject")),
+        online=_section(OnlineConfig, raw.get("online")),
+        idle=_section(IdleConfig, raw.get("idle")),
+        demo=_section(DemoConfig, raw.get("demo")),
     )
     _validate(cfg)
     return cfg

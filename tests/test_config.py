@@ -63,6 +63,22 @@ def test_unknown_top_level_key_is_rejected(tmp_path):
         (lambda raw: raw["datasets"]["bnci2014_001"].update({"sessions": ["a"]}), "two sessions"),
         (lambda raw: raw["datasets"]["physionet"].update({"event_map": {"T1": "up"}}), "event_map"),
         (lambda raw: raw["eegnet"].update({"valid_fraction": 1.5}), "valid_fraction"),
+        (
+            lambda raw: raw["cross_subject"]["quick_subjects"].pop("bnci2014_001"),
+            "one list per dataset",
+        ),
+        (lambda raw: raw["cross_subject"].update({"inner_folds": 1}), "at least 2"),
+        (
+            lambda raw: raw["cross_subject"]["protocols"]["wang2020"].update({"models": ["knn"]}),
+            "unknown model",
+        ),
+        (
+            lambda raw: raw["cross_subject"]["protocols"]["hewu2020"].update({"sessions": ["x"]}),
+            "unknown session",
+        ),
+        (lambda raw: raw["online"].update({"dataset": "physionet"}), "two sessions"),
+        (lambda raw: raw["online"].update({"chunk": 0.5}), "chunk <= step < window"),
+        (lambda raw: raw["online"].update({"decision_window": [3.0, 1.0]}), "invalid time span"),
     ],
 )
 def test_inconsistent_values_raise(tmp_path, change, message):

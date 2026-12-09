@@ -28,7 +28,10 @@ import sys
 from mi_decoder.config import MODES, load_config
 from mi_decoder.cross_subject import run_loso
 from mi_decoder.data import download
+from mi_decoder.demo import run_demo
+from mi_decoder.idle import run_idle
 from mi_decoder.literature import to_markdown, write_comparison
+from mi_decoder.online import run_online
 from mi_decoder.pipeline import run_dataset
 from mi_decoder.reference import run_reference_check
 from mi_decoder.utils import setup_logging
@@ -54,6 +57,20 @@ def _parser() -> argparse.ArgumentParser:
 
     sub.add_parser("reference", help="reproduce the official MNE CSP example (Gate 1)")
     sub.add_parser("compare", help="our results next to published ones (configs/published.yaml)")
+
+    online = sub.add_parser(
+        "online", help="pseudo-online replay: latency, accuracy over time, drift"
+    )
+    online.add_argument("--mode", default="quick", choices=MODES)
+    online.add_argument("--n-jobs", type=int, default=None, help="parallel subjects")
+    online.add_argument("--realtime", action="store_true", help="pace the replay in real time")
+
+    idle = sub.add_parser("idle", help="idle detection: rest-vs-control gate in the replay")
+    idle.add_argument("--mode", default="quick", choices=MODES)
+    idle.add_argument("--n-jobs", type=int, default=None, help="parallel subjects")
+
+    demo = sub.add_parser("demo", help="closed-loop demo video (replayed EEG moves a ball)")
+    demo.add_argument("--realtime", action="store_true", help="pace the replay in real time")
     return parser
 
 
@@ -81,6 +98,24 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "compare":
         table = write_comparison(cfg.results_dir)
         print(to_markdown(table))
+        return 0
+
+    if args.command == "online":
+        summary = run_online(cfg, args.mode, n_jobs=args.n_jobs, realtime=args.realtime)
+        print(
+            json.dumps(
+                {k: summary[k] for k in ("online_accuracy", "latency_ms", "drift")}, indent=2
+            )
+        )
+        return 0
+
+    if args.command == "idle":
+        summary = run_idle(cfg, args.mode, n_jobs=args.n_jobs)
+        print(json.dumps(summary["default_operating_point"], indent=2))
+        return 0
+
+    if args.command == "demo":
+        print(json.dumps(run_demo(cfg, realtime=args.realtime), indent=2))
         return 0
 
     dataset = cfg.dataset(args.dataset)

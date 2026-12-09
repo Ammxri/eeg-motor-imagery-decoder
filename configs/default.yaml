@@ -90,6 +90,33 @@ cross_subject:                    # leave-one-subject-out (LOSO), see mi_decoder
       sessions: ["0train"]        # training session only, as in the paper
       models: [csp_lda, ea_csp_lda]
 
+online:                           # pseudo-online replay, see mi_decoder.online
+  dataset: bnci2014_001           # calibrate on day 1, replay day 2 run by run
+  quick_subjects: [1, 2, 3]
+  filter_order: 4                 # causal Butterworth band-pass (l_freq/h_freq as above)
+  window: 1.0                     # seconds of EEG the decoder sees at every update
+  step: 0.1                       # seconds between two decoder outputs
+  chunk: 0.04                     # seconds per data packet from the "amplifier"
+  train_window_ends: [1.0, 4.0]   # calibration windows end between these times after the cue
+  train_window_step: 0.25
+  decision_window: [1.0, 4.0]     # trial decision: mean P(right) of the outputs in this span
+
+idle:                             # idle detection, see mi_decoder.idle (uses the online settings)
+  rest_window_ends: [-0.5, 0.0, 5.0, 5.5]   # calibration rest windows end here (s after the cue)
+  rest_spans: [[-1.5, 0.0], [5.0, 6.0]]     # replay: outputs here count as rest (fixation, break)
+  control_span: [0.5, 4.0]        # replay: outputs here count as intended control
+  dwell: 3                        # updates in a row above the threshold before a command
+  smoothing: 0.5                  # s, causal moving average of P(control) before the threshold
+  threshold_grid: [0.5, 0.96, 0.05]   # start, stop, step of the operating curve
+  default_threshold: 0.8
+
+demo:                             # closed-loop demo video, see mi_decoder.demo
+  subject: 3                      # BCI IV 2a subject (a good performer; the average is lower)
+  run: 0                          # run of the test day (0-based)
+  seconds: 60                     # length of the video
+  speed: 0.6                      # track widths per second at full confidence
+  hit_level: 0.8                  # |x| at which a target counts as hit or missed
+
 reference:                        # official MNE CSP example (plausibility check)
   subject: 1
   runs: [6, 10, 14]               # imagined hands vs. feet

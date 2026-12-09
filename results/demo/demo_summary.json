@@ -1,0 +1,20 @@
+{
+  "subject": 3,
+  "run": 0,
+  "video": "closed_loop_demo.mp4",
+  "preview": "closed_loop_demo_preview.gif",
+  "seconds_shown": 60,
+  "whole_run": {
+    "hit": 15,
+    "miss": 1,
+    "timeout": 8
+  },
+  "shown": {
+    "hit": 4,
+    "miss": 0,
+    "timeout": 3
+  },
+  "latency_ms_median": 2.595750003820285,
+  "detector_cv": 0.6433876468359228,
+  "note": "replayed recording; the participant did not see the feedback"
+}

@@ -156,5 +156,36 @@ aufgenommen.
 Prozesse: Jeder Worker lädt PyTorch. 16 Prozesse brachen mit `ArrayMemoryError` ab. Die LOSO-Läufe laufen mit
 `--n-jobs` 5 (B), 6 (A) und 2 (A, 3-s-Fenster); EEGNet-Folds halten sich an dieselbe Grenze.
 
+**A-25 Pseudo-online nur mit Datensatz B (Schritt 3).** Ein Live-Betrieb kalibriert vorher und läuft danach. B hat
+zwei Aufnahmetage: Kalibrierung auf Tag 1, Wiedergabe von Tag 2 Lauf für Lauf. A hat je Proband nur drei kurze
+Imagery-Läufe an einem Tag; dort gäbe es keinen ehrlichen Kalibrier-/Testschnitt. Die Konfiguration erzwingt deshalb
+einen Datensatz mit zwei Sitzungen.
+
+**A-26 Kausaler Butterworth statt FIR im Stream.** Der Offline-FIR-Filter ist nullphasig und braucht Zukunft. Im Stream
+läuft ein Butterworth-Bandpass 8–30 Hz, Ordnung 4, als `sosfilt` mit mitgeführtem Zustand; der Decoder wird auf genau
+so gefilterten Tag-1-Daten kalibriert. Die Gruppenlaufzeit (53 ms bei 12 Hz) steht in `summary.json`. Ein Test
+prüft, dass Paketgrößen 1, 7, 10 und 64 Samples bitgleiche Ausgaben liefern und dass das gestreamte Signal dem
+kausal gefilterten Gesamtsignal entspricht.
+
+**A-27 Kalibrierfenster und Entscheidung.** Kalibriert wird auf 1-s-Fenstern, die 1,0–4,0 s nach dem Cue enden
+(alle 0,25 s), Kreuzvalidierung gruppiert nach Trial, damit Fenster eines Trials nicht in Training und Test landen.
+Im Stream entscheidet der Mittelwert von P(right) 1–4 s nach dem Cue über den Trial. Latenz ist die gemessene
+Rechenzeit je 40-ms-Paket (`time.perf_counter`), nicht die Zeit bis zur Entscheidung; die steht getrennt als
+Filterlaufzeit und halbe Fensterlänge im Ergebnis.
+
+**A-28 Idle-Erkennung als zweiter Decoder mit Gate (Schritt 4).** Ein CSP + LDA unterscheidet Ruhe (Fenster, die vor
+dem Cue bzw. nach dem Imagery-Teil enden) von Steuerung (Imagery-Fenster). Kommandos gibt es nur, wenn die geglättete
+P(control) 3 Updates in Folge über der Schwelle liegt. Glättung (EMA, 0,5 s) und Standardschwelle 0,8 wurden auf den
+quick-Probanden 1–3 gewählt, die auch im full-Lauf stecken; das schönt die full-Zahlen leicht. Deshalb wird die
+ganze Betriebskurve über alle Schwellen berichtet, nicht nur der gewählte Punkt. Fehlaktivierungen zählen
+Öffnungen des Gates in den Ruhespannen (1,5 s vor bis zum Cue und 5–6 s danach). Die Kreuzvalidierung des Detektors
+wird als Balanced Accuracy berichtet: Auf ein Ruhefenster kommen etwa drei Steuerfenster, einfache Accuracy hätte
+„immer Steuerung“ mit rund 0,76 belohnt (zuerst so berichtet, dann korrigiert; Proband 1: 0,79 → 0,62).
+
+**A-29 Demo als gekennzeichnete Wiedergabe (Schritt 5).** Die Demo bewegt einen Ball mit den gegateten Decodern auf
+einer aufgezeichneten Sitzung. Die Versuchsperson hat dieses Feedback nie gesehen; Video, README und Zusammenfassung
+sagen das ausdrücklich. Das MP4 läuft mit 500 kbit/s (3,8 MB für 60 s, Grenze 5 MB je Datei); weil GitHub MP4s aus
+dem Repository nicht im README abspielt, schneidet ffmpeg zusätzlich eine 15-s-GIF-Vorschau (1,1 MB).
+
 **A-16 Optionale Notebooks.** `02_eegnet.ipynb` und `03_bci_iv_2a.ipynb` sind laut FR-15 optional und entfallen;
 beides läuft über dieselbe CLI (`--dataset bnci2014_001`) und steht im README.

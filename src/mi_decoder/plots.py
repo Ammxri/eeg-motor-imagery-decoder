@@ -321,3 +321,109 @@ def plot_literature(table: pd.DataFrame, path: Path):
     ax.legend(frameon=False, loc="lower right", fontsize=8)
     ax.grid(axis="x", alpha=0.3)
     return _save(fig, path)
+
+
+def plot_online(
+    curve: pd.Series, latency_ms: np.ndarray, per_run: pd.DataFrame, step_ms: float, path: Path
+):
+    """Plot pseudo-online accuracy over time, processing latency and drift over the runs."""
+    fig, axes = plt.subplots(1, 3, figsize=(13, 3.6), layout="constrained")
+    ax = axes[0]
+    ax.plot(curve.index, curve.values, color="k", lw=1.5)
+    ax.axhline(0.5, color="k", lw=0.8, ls="--")
+    ax.axvline(0, color="#d62728", lw=1)
+    ax.set(xlabel="Time after cue (s)", ylabel="Accuracy of the online output")
+    ax.set_title("Decoder output over the trial", fontsize=10)
+    ax.grid(alpha=0.3)
+    ax = axes[1]
+    ax.hist(latency_ms, bins=60, color="#1f77b4")
+    ax.axvline(step_ms, color="#d62728", lw=1, label=f"update step ({step_ms:g} ms)")
+    ax.set_xscale("log")
+    ax.set(xlabel="Processing time per packet (ms, log scale)", ylabel="Count")
+    ax.set_title(f"Latency: median {np.median(latency_ms):.2f} ms", fontsize=10)
+    ax.legend(frameon=False, fontsize=8)
+    ax = axes[2]
+    grouped = per_run.groupby("run")
+    mean, sem = grouped["accuracy"].mean(), grouped["accuracy"].sem().fillna(0)
+    ax.errorbar(
+        mean.index + 1,
+        mean.values,
+        yerr=sem.values,
+        color="k",
+        marker="o",
+        capsize=3,
+        label="trial accuracy",
+    )
+    ax.axhline(0.5, color="k", lw=0.8, ls="--")
+    ax.set(xlabel="Run on day 2", ylabel="Accuracy (mean ± SEM)", ylim=(0.3, 1.0))
+    twin = ax.twinx()
+    twin.plot(
+        mean.index + 1,
+        grouped["rest_bias"].mean().values,
+        color="#ff7f0e",
+        marker="s",
+        label="bias at rest",
+    )
+    twin.set_ylabel("Mean P(right) − 0.5 before the cue", color="#ff7f0e")
+    ax.set_title("Drift over the runs of the test day", fontsize=10)
+    return _save(fig, path)
+
+
+def plot_idle(curve: pd.DataFrame, timeline: pd.DataFrame, cue_times: list[float], cfg, path: Path):
+    """Plot the idle-detection operating curve and an example run of the replay.
+
+    ``timeline`` needs ``time_s, p_right, p_control_smoothed, gate_open``; the grey bands
+    are the windows in which the participant was asked to imagine a movement.
+    """
+    fig, axes = plt.subplots(
+        1, 2, figsize=(13, 3.8), gridspec_kw={"width_ratios": [1, 2]}, layout="constrained"
+    )
+    ax = axes[0]
+    x, y = curve["false_activations_per_min"], curve["true_activation_rate"]
+    ax.plot(x, y, marker="o", color="k", ms=4)
+    default = np.isclose(curve.index, cfg.idle.default_threshold)
+    ax.plot(x[default], y[default], marker="o", color="#d62728", ms=8, ls="none")
+    # label the default and every point that is not crowded by an already labelled one
+    span_x, span_y = np.ptp(x) or 1.0, np.ptp(y) or 1.0
+    order = sorted(curve.index, key=lambda t: not np.isclose(t, cfg.idle.default_threshold))
+    labelled: list[tuple[float, float]] = []
+    for threshold in order:
+        px, py = (
+            curve.loc[threshold, "false_activations_per_min"],
+            curve.loc[threshold, "true_activation_rate"],
+        )
+        if all(abs(px - lx) / span_x > 0.08 or abs(py - ly) / span_y > 0.08 for lx, ly in labelled):
+            labelled.append((px, py))
+            ax.annotate(
+                f"{threshold:.2f}", (px, py), fontsize=7, xytext=(4, -9), textcoords="offset points"
+            )
+    ax.set(xlabel="False activations per minute of rest", ylabel="Trials with an activation")
+    ax.set_title(
+        f"Operating curve (labels: threshold; red: default; dwell {cfg.idle.dwell} updates)",
+        fontsize=9,
+    )
+    ax.grid(alpha=0.3)
+    ax = axes[1]
+    t = timeline["time_s"].to_numpy()
+    end = min(t[-1], t[0] + 90)
+    start, stop = cfg.idle.control_span
+    for i, cue in enumerate(c for c in cue_times if c < end):
+        ax.axvspan(
+            cue + start, cue + stop, color="0.85", lw=0, label="imagery window" if i == 0 else None
+        )
+    ax.plot(t, timeline["p_control_smoothed"], color="#2ca02c", lw=1, label="P(control), smoothed")
+    ax.plot(t, timeline["p_right"], color="#1f77b4", lw=0.7, alpha=0.6, label="P(right)")
+    ax.fill_between(
+        t,
+        0.97,
+        1.0,
+        where=timeline["gate_open"].to_numpy(),
+        color="#2ca02c",
+        lw=0,
+        label="gate open",
+    )
+    ax.axhline(cfg.idle.default_threshold, color="#2ca02c", lw=0.8, ls=":")
+    ax.set(xlabel="Time in run (s)", ylabel="Probability", ylim=(0, 1), xlim=(t[0], end))
+    ax.set_title("Example run of the test day (first 90 s)", fontsize=9, loc="right")
+    ax.legend(frameon=False, fontsize=7, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=4)
+    return _save(fig, path)
