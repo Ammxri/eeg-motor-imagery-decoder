@@ -382,6 +382,7 @@ def run_online(
                 "window_s": cfg.online.window,
                 "step_s": cfg.online.step,
                 "chunk_s": cfg.online.chunk,
+                "decision_window_s": list(cfg.online.decision_window),
                 "filter": f"Butterworth band-pass {cfg.preprocessing.l_freq:g}-"
                 f"{cfg.preprocessing.h_freq:g} Hz, order {cfg.online.filter_order}, causal",
             },
