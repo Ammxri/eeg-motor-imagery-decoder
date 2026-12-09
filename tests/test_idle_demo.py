@@ -72,6 +72,28 @@ def test_video_is_rendered(cfg, tmp_path):
     assert path.is_file() and path.stat().st_size > 1000
 
 
+def test_idle_figure(cfg, tmp_path):
+    from mi_decoder import plots
+
+    outputs, cues = _outputs()
+    smoothed = idle.smooth(outputs["p_control"].to_numpy(), cfg.idle.smoothing, 0.1)
+    timeline = outputs.assign(
+        p_control_smoothed=smoothed, gate_open=idle.gate(smoothed, 0.8, cfg.idle.dwell)
+    )
+    thresholds = np.round(np.arange(*cfg.idle.threshold_grid), 3)
+    curve = pd.DataFrame(
+        {
+            "false_activations_per_min": np.linspace(8, 0.5, len(thresholds)),
+            "true_activation_rate": np.linspace(1, 0.2, len(thresholds)),
+        },
+        index=pd.Index(thresholds, name="threshold"),
+    )
+    path = plots.plot_idle(
+        curve, timeline, (cues["sample"] / 10.0).tolist(), cfg, tmp_path / "i.png"
+    )
+    assert path.is_file()
+
+
 @pytest.mark.bnci
 @pytest.mark.slow
 def test_idle_subject_1(cfg):

@@ -327,7 +327,7 @@ def plot_online(
     curve: pd.Series, latency_ms: np.ndarray, per_run: pd.DataFrame, step_ms: float, path: Path
 ):
     """Plot pseudo-online accuracy over time, processing latency and drift over the runs."""
-    fig, axes = plt.subplots(1, 3, figsize=(13, 3.6))
+    fig, axes = plt.subplots(1, 3, figsize=(13, 3.6), layout="constrained")
     ax = axes[0]
     ax.plot(curve.index, curve.values, color="k", lw=1.5)
     ax.axhline(0.5, color="k", lw=0.8, ls="--")
@@ -369,37 +369,57 @@ def plot_online(
     return _save(fig, path)
 
 
-def plot_idle(curve: pd.DataFrame, timeline: pd.DataFrame, cfg, path: Path):
-    """Plot the idle-detection operating curve and an example run of the replay."""
-    fig, axes = plt.subplots(1, 2, figsize=(13, 3.8), gridspec_kw={"width_ratios": [1, 2]})
-    ax = axes[0]
-    ax.plot(
-        curve["false_activations_per_min"], curve["true_activation_rate"], marker="o", color="k"
+def plot_idle(curve: pd.DataFrame, timeline: pd.DataFrame, cue_times: list[float], cfg, path: Path):
+    """Plot the idle-detection operating curve and an example run of the replay.
+
+    ``timeline`` needs ``time_s, p_right, p_control_smoothed, gate_open``; the grey bands
+    are the windows in which the participant was asked to imagine a movement.
+    """
+    fig, axes = plt.subplots(
+        1, 2, figsize=(13, 3.8), gridspec_kw={"width_ratios": [1, 2]}, layout="constrained"
     )
-    for threshold, row in curve.iterrows():
-        ax.annotate(
-            f"{threshold:.2f}",
-            (row["false_activations_per_min"], row["true_activation_rate"]),
-            fontsize=7,
-            xytext=(3, 3),
-            textcoords="offset points",
-        )
+    ax = axes[0]
+    x, y = curve["false_activations_per_min"], curve["true_activation_rate"]
+    ax.plot(x, y, marker="o", color="k", ms=4)
+    default = np.isclose(curve.index, cfg.idle.default_threshold)
+    ax.plot(x[default], y[default], marker="o", color="#d62728", ms=8, ls="none")
+    # label every second threshold and the default; neighbouring points crowd at the top
+    for i, (threshold, row) in enumerate(curve.iterrows()):
+        if i % 2 == 0 or np.isclose(threshold, cfg.idle.default_threshold):
+            ax.annotate(
+                f"{threshold:.2f}",
+                (row["false_activations_per_min"], row["true_activation_rate"]),
+                fontsize=7,
+                xytext=(4, -9),
+                textcoords="offset points",
+            )
     ax.set(xlabel="False activations per minute of rest", ylabel="Trials with an activation")
-    ax.set_title(f"Operating curve (labels: threshold, dwell {cfg.idle.dwell} updates)", fontsize=9)
+    ax.set_title(
+        f"Operating curve (labels: threshold; red: default; dwell {cfg.idle.dwell} updates)",
+        fontsize=9,
+    )
     ax.grid(alpha=0.3)
     ax = axes[1]
     t = timeline["time_s"].to_numpy()
-    is_open = timeline["p_control"].to_numpy() > cfg.idle.default_threshold
-    ax.plot(t, timeline["p_control"], color="#2ca02c", lw=0.8, label="P(control)")
-    ax.plot(t, timeline["p_right"], color="#1f77b4", lw=0.8, alpha=0.7, label="P(right)")
-    ax.fill_between(t, 0, 1, where=is_open, color="#2ca02c", alpha=0.12, label="above threshold")
-    ax.axhline(cfg.idle.default_threshold, color="#2ca02c", lw=0.8, ls=":")
-    ax.set(
-        xlabel="Time in run (s)",
-        ylabel="Probability",
-        ylim=(0, 1),
-        xlim=(t[0], min(t[-1], t[0] + 90)),
+    end = min(t[-1], t[0] + 90)
+    start, stop = cfg.idle.control_span
+    for i, cue in enumerate(c for c in cue_times if c < end):
+        ax.axvspan(
+            cue + start, cue + stop, color="0.85", lw=0, label="imagery window" if i == 0 else None
+        )
+    ax.plot(t, timeline["p_control_smoothed"], color="#2ca02c", lw=1, label="P(control), smoothed")
+    ax.plot(t, timeline["p_right"], color="#1f77b4", lw=0.7, alpha=0.6, label="P(right)")
+    ax.fill_between(
+        t,
+        0.97,
+        1.0,
+        where=timeline["gate_open"].to_numpy(),
+        color="#2ca02c",
+        lw=0,
+        label="gate open",
     )
+    ax.axhline(cfg.idle.default_threshold, color="#2ca02c", lw=0.8, ls=":")
+    ax.set(xlabel="Time in run (s)", ylabel="Probability", ylim=(0, 1), xlim=(t[0], end))
     ax.set_title("Example run of the test day (first 90 s)", fontsize=9)
-    ax.legend(frameon=False, fontsize=7, loc="upper right", ncol=3)
+    ax.legend(frameon=False, fontsize=7, loc="lower right", ncol=4)
     return _save(fig, path)

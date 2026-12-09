@@ -246,7 +246,7 @@ def process_subject_idle(cfg: Config, dataset_name: str, subject: int) -> dict[s
     calibration, test = sessions[dataset.sessions[0]], sessions[dataset.sessions[1]]
     decoders = calibrate_gated(cfg, dataset, calibration)
     sfreq, detector_cv = decoders.sfreq, decoders.detector_cv
-    rows, timelines = [], []
+    rows, timelines, cue_times = [], [], {}
     for run_index, raw in enumerate(test):
         outputs = decoders.replay(raw, cfg)
         cues = _cues(raw, dataset.event_map)
@@ -255,6 +255,7 @@ def process_subject_idle(cfg: Config, dataset_name: str, subject: int) -> dict[s
             rows.append({"subject": subject, "run": run_index, **score})
         outputs["run"] = run_index
         timelines.append(outputs)
+        cue_times[run_index] = (cues["sample"].to_numpy() / sfreq).tolist()
     log.info("idle S%03d: detector CV %.3f", subject, detector_cv)
     return {
         "subject": subject,
@@ -262,6 +263,7 @@ def process_subject_idle(cfg: Config, dataset_name: str, subject: int) -> dict[s
         "detector_cv": float(detector_cv),
         "scores": rows,
         "timeline": pd.concat(timelines).assign(subject=subject),
+        "cue_times": cue_times,
     }
 
 
@@ -313,8 +315,11 @@ def run_idle(
             default_operating_point={k: float(v) for k, v in default.items()},
             without_gate={"rest_open_share": 1.0, "note": "every update issues a command"},
         )
-        example = valid[0]["timeline"]
-        plots.plot_idle(curve, example[example["run"] == 0], cfg, out / "figures" / "idle.png")
+        example = valid[0]["timeline"].query("run == 0").copy()
+        smoothed = smooth(example["p_control"].to_numpy(), cfg.idle.smoothing, cfg.online.step)
+        example["p_control_smoothed"] = smoothed
+        example["gate_open"] = gate(smoothed, cfg.idle.default_threshold, cfg.idle.dwell)
+        plots.plot_idle(curve, example, valid[0]["cue_times"][0], cfg, out / "figures" / "idle.png")
     summary["runtime_seconds"] = {"total": total_time["seconds"]}
     write_json(out / "summary.json", summary)
     log.info("Idle-detection results written to %s", out)
