@@ -7,7 +7,7 @@ the YAML file raises an error instead of being silently ignored.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Any
 
@@ -136,6 +136,30 @@ class ReferenceConfig:
 
 
 @dataclass(frozen=True)
+class CrossSubjectConfig:
+    """Leave-one-subject-out (LOSO): train on all other subjects, test on an unseen one."""
+
+    quick_subjects: dict[str, list[int]] = field(default_factory=dict)
+    inner_folds: int = 5
+    eegnet_outer_folds: int = 5
+    euclidean_alignment: bool = True
+    protocols: dict[str, dict[str, Any]] = field(default_factory=dict)
+
+    def subjects(self, dataset: DatasetConfig, mode: str) -> list[int]:
+        """Return the subjects of a LOSO run (``quick`` needs enough subjects to train on)."""
+        _check_mode(mode)
+        if mode == "quick":
+            return list(self.quick_subjects[dataset.name])
+        return dataset.subjects("full")
+
+    def protocol(self, name: str) -> dict[str, Any]:
+        """Return a literature protocol's settings (window, band-pass, sessions)."""
+        if name not in self.protocols:
+            raise ValueError(f"Unknown protocol {name!r}; choose one of {sorted(self.protocols)}")
+        return self.protocols[name]
+
+
+@dataclass(frozen=True)
 class Config:
     """The complete configuration."""
 
@@ -149,6 +173,7 @@ class Config:
     evaluation: EvaluationConfig
     eegnet: EEGNetConfig
     reference: ReferenceConfig
+    cross_subject: CrossSubjectConfig
 
     def dataset(self, name: str) -> DatasetConfig:
         """Return the settings of one dataset or raise a helpful error."""
@@ -199,6 +224,25 @@ def _validate(cfg: Config) -> None:
             raise ValueError(f"{ds.name}: event_map must map onto 'left' and 'right'")
     if not 0 < cfg.eegnet.valid_fraction < 1:
         raise ValueError("eegnet.valid_fraction must lie between 0 and 1")
+    loso = cfg.cross_subject
+    if sorted(loso.quick_subjects) != sorted(cfg.datasets):
+        raise ValueError("cross_subject.quick_subjects needs one list per dataset")
+    if any(len(s) < loso.inner_folds + 1 for s in loso.quick_subjects.values()):
+        raise ValueError("cross_subject: a quick run needs more subjects than inner_folds")
+    if loso.inner_folds < 2:
+        raise ValueError("cross_subject.inner_folds must be at least 2")
+    keys = {"dataset", "window", "bandpass", "sessions", "models", "source"}
+    for name, proto in loso.protocols.items():
+        if set(proto) != keys:
+            raise ValueError(f"protocol {name}: needs exactly the keys {sorted(keys)}")
+        if not set(proto["models"]) <= {"csp_lda", "csp_svm", "ea_csp_lda", "eegnet"}:
+            raise ValueError(f"protocol {name}: unknown model in {proto['models']}")
+        ds = cfg.dataset(proto["dataset"])
+        start, stop = proto["window"]
+        if not tmin <= start < stop <= tmax:
+            raise ValueError(f"protocol {name}: window must lie inside the display window")
+        if proto["sessions"] is not None and not set(proto["sessions"]) <= set(ds.sessions):
+            raise ValueError(f"protocol {name}: unknown session in {proto['sessions']}")
 
 
 def load_config(path: str | Path | None = None) -> Config:
@@ -234,6 +278,7 @@ def load_config(path: str | Path | None = None) -> Config:
         "evaluation",
         "eegnet",
         "reference",
+        "cross_subject",
     }
     unknown = sorted(set(raw) - top_level)
     if unknown:
@@ -257,6 +302,7 @@ def load_config(path: str | Path | None = None) -> Config:
         evaluation=_section(EvaluationConfig, raw.get("evaluation")),
         eegnet=_section(EEGNetConfig, raw.get("eegnet")),
         reference=_section(ReferenceConfig, raw.get("reference")),
+        cross_subject=_section(CrossSubjectConfig, raw.get("cross_subject")),
     )
     _validate(cfg)
     return cfg
