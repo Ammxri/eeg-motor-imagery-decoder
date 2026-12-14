@@ -5,7 +5,7 @@
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-📘 **[Learning and Rebuild Guide, Part 1 (PDF, 105 pages)](https://github.com/Ammxri/eeg-motor-imagery-decoder/releases/download/v1.0.0/Motor.Imagery.EEG.Decoder.Learning.and.Rebuild.Guide.Part.1.pdf)**
+📘 **[Learning and Rebuild Guide, Part 1 (PDF, 105 pages)](https://github.com/Ammxri/eeg-motor-imagery-decoder/releases/download/v1.0.0/Motor-Imagery-EEG-Decoder-Guide-Part-1.pdf)**
 – the big picture, neurophysiology, setup, data and preprocessing, step by step (tags `step-01` to `step-03`,
 written for release v1.0.0).
 
