@@ -49,7 +49,7 @@ Stand: 30.11.2026.
 | GH-01 README-Reihenfolge | erfüllt | README: Pitch → Ergebnisse + Abbildung → Mermaid → Quickstart → Colab → Struktur → Grenzen → Referenzen → Lizenz (Colab-Badge oben und im Quickstart) |
 | GH-02 Limitations | erfüllt | README „Limitations“ |
 | GH-03 Referenzen | erfüllt | README „References“ |
-| GH-04 Release v1.0.0 mit PDF-Guide, Topics | erfüllt, Guide abgewichen | Release v1.0.0, Beschreibung und sechs Topics gesetzt (30.11.2026); Guide nicht angehängt (D-01) |
+| GH-04 Release v1.0.0 mit PDF-Guide, Topics | erfüllt, Guide nur Teil 1 | Release v1.0.0, Beschreibung und sechs Topics gesetzt (30.11.2026); Teil 1 des Guides angehängt (14.12.2026, D-03), der vollständige Guide bleibt privat (D-01) |
 | GH-05 keine Datei > 5 MB, .gitignore | erfüllt | `git ls-files` geprüft (FORTSCHRITT.md) |
 
 ## Guide (privat, D-01)

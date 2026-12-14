@@ -29,6 +29,10 @@ nachgewiesen; in der Matrix steht dafür „privat erfüllt“.
 probandenübergreifendes Training“ und „kein Echtzeit-/Online-BCI“ für diese Schritte weg. Umsetzung im selben Repo
 als Tags `step-11` ff.; der private Guide wird um Kapitel ergänzt (D-01 gilt weiter).
 
+**D-03 Teil 1 des Guides wird veröffentlicht (14.12.2026).** Die englische Fassung „Learning and Rebuild Guide,
+Part 1“ (Vorwort und Kapitel 1–5, Stand v1.0.0) hängt als PDF am Release v1.0.0, und das README verlinkt sie oben.
+Das ändert D-01 nur für diesen Teil: Der vollständige Guide bleibt privat, und im Repository selbst liegt kein PDF.
+
 ## Annahmen
 
 **A-01 Freigabemodus A.** Die Phasen P0–P7 laufen ohne Rückfrage. Gestoppt wird nur, wenn Gate 1 (Referenz) oder
