@@ -33,6 +33,13 @@ als Tags `step-11` ff.; der private Guide wird um Kapitel ergänzt (D-01 gilt we
 Part 1“ (Vorwort und Kapitel 1–5, Stand v1.0.0) hängt als PDF am Release v1.0.0, und das README verlinkt sie oben.
 Das ändert D-01 nur für diesen Teil: Der vollständige Guide bleibt privat, und im Repository selbst liegt kein PDF.
 
+**D-04 Schritt 14 auf eine Leserfrage hin (21.12.2026).** Ein Kommentar unter dem Reddit-Beitrag zu Teil 1 fragt,
+wie Bandpass und Notch gewählt und Artefakte vor dem Epoching behandelt wurden, und nach einem Vergleich von
+CSP + LDA mit Riemann-Verfahren (pyRiemann) auf denselben Splits. Der Projektverantwortliche entscheidet: echte
+Läufe statt nur Text. `step-14` bringt `variants.py` (Vorverarbeitungs-Varianten, MDM und Tangentialraum + LR auf
+den Folds von `run`, beide Datensätze), Release v1.2.0 und einen englischen „Part 3“ des Guides (Kapitel zu LOSO,
+Online/Idle/Demo und den beiden neuen Fragen). Teil 2 bleibt unverändert; D-01 und D-03 gelten weiter.
+
 ## Annahmen
 
 **A-01 Freigabemodus A.** Die Phasen P0–P7 laufen ohne Rückfrage. Gestoppt wird nur, wenn Gate 1 (Referenz) oder
@@ -190,6 +197,39 @@ wird als Balanced Accuracy berichtet: Auf ein Ruhefenster kommen etwa drei Steue
 einer aufgezeichneten Sitzung. Die Versuchsperson hat dieses Feedback nie gesehen; Video, README und Zusammenfassung
 sagen das ausdrücklich. Das MP4 läuft mit 500 kbit/s (3,8 MB für 60 s, Grenze 5 MB je Datei); weil GitHub MP4s aus
 dem Repository nicht im README abspielt, schneidet ffmpeg zusätzlich eine 15-s-GIF-Vorschau (1,1 MB).
+
+**A-30 Varianten auf denselben Folds (Schritt 14).** `variants` ändert je Variante genau eine Sache und lässt
+Probanden, Trials und äußere Folds von `run` stehen. CSP + LDA in der Variante `default` muss den Hauptlauf je
+Proband reproduzieren; `summary.json` hält die größte Abweichung fest (`reproduces_main_run`). Jede Variante wird
+gepaart gegen `default` getestet und jedes Riemann-Modell gegen CSP + LDA (zweiseitiger Wilcoxon über Probanden),
+Holm-korrigiert innerhalb der beiden Familien. Die Regeln in A-31 bis A-34 standen fest, bevor eine Accuracy der
+Varianten berechnet wurde; die Vorab-Sichtung betraf nur Amplituden und Netzspektren.
+
+**A-31 Kein Notch im Hauptlauf, Notch als Prüfvariante.** Netzfrequenz 60 Hz für A (Aufnahme in New York), 50 Hz für
+B (Graz, Verstärker-Notch war schon an). Die Netzspitze steht je Proband bis gut 30 dB über ihren Nachbarn, aber der
+FIR-Bandpass 8–30 Hz dämpft 60 Hz bei 160 Hz Abtastrate um rund 98 dB und 50 Hz bei 250 Hz um rund 69 dB. Ein Notch
+(FIR, nullphasig, Netzfrequenz und Harmonische unter Nyquist) vor dem Bandpass ist deshalb nur eine Prüfvariante;
+`summary.json` nennt die Dämpfung je Band.
+
+**A-32 Augenartefakte vor dem Epoching: ICA und EOG-Regression.** ICA (FastICA, 15 Komponenten, Seed 42) wird auf
+einer 1–40-Hz-Kopie der referenzierten Aufnahme gefittet und auf die ungefilterte angewendet; entfernt werden
+Komponenten, deren Zeitverlauf mit den Augenkanälen über z = 3 korreliert (`find_bads_eog`). A hat keine
+EOG-Elektroden, dort stehen Fp1/Fp2 stellvertretend. B wird auf dem Trainingstag gefittet, A auf der ganzen Aufnahme:
+ohne Labels, aber unbeschriftete Testtrials formen die Entmischung mit (im Code und im Guide benannt). Jede entfernte
+Komponente senkt den Rang um eins, CSP bekommt den Rang C − 1 − k. Die EOG-Regression (`mne.preprocessing.
+EOGRegression`, gefittet auf dem Trainingstag) gibt es nur für B: Auf Fp1/Fp2 zu regredieren würde frontales
+Hirnsignal mit entfernen.
+
+**A-33 Trial-Ausschluss adaptiv und nur im Training.** Eine feste µV-Schwelle passt nicht: Nach dem Bandpass liegen in
+A 54 % der Trials über 100 µV Spitze-Spitze, in B kein einziger über 75 µV. Regel: Ein Trainingstrial fällt weg, wenn
+der Logarithmus seines größten Spitze-Spitze-Werts mehr als 3 robuste Standardabweichungen (1,4826 · MAD) über dem
+Median des Trainingsfolds liegt. Testtrials fallen nie weg; ein BCI im Betrieb kann keinen Versuch überspringen, und
+alle Varianten werden auf denselben Testtrials bewertet.
+
+**A-34 Riemann-Modelle ohne Tuning.** Kovarianz mit OAS-Shrinkage (nach der Durchschnittsreferenz hat die
+Stichprobenkovarianz nur Rang C − 1, der Matrix-Logarithmus bräuchte vollen Rang), Daten in µV und float64. MDM mit
+affin-invarianter Metrik; TS + LR: Tangentialraum am Riemann-Mittel des Trainingsfolds, logistische Regression mit
+C = 1. Keine Suche über Hyperparameter, damit der Vergleich mit dem ebenfalls ungetunten CSP + LDA fair bleibt.
 
 **A-16 Optionale Notebooks.** `02_eegnet.ipynb` und `03_bci_iv_2a.ipynb` sind laut FR-15 optional und entfallen;
 beides läuft über dieselbe CLI (`--dataset bnci2014_001`) und steht im README.
