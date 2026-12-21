@@ -8,12 +8,16 @@
 📘 **[Learning and Rebuild Guide, Part 1 (PDF, 105 pages)](https://github.com/Ammxri/eeg-motor-imagery-decoder/releases/download/v1.0.0/Motor-Imagery-EEG-Decoder-Guide-Part-1.pdf)**
 – the big picture, neurophysiology, setup, data and preprocessing, step by step (tags `step-01` to `step-03`,
 written for release v1.0.0).
+📘 **[Part 3 (PDF)](https://github.com/Ammxri/eeg-motor-imagery-decoder/releases/download/v1.2.0/Motor-Imagery-EEG-Decoder-Guide-Part-3.pdf)**
+– leave-one-subject-out, pseudo-online, idle detection and the demo, plus pre-processing choices and a Riemannian
+baseline (tags `step-11` to `step-14`).
 
 **Decoding imagined left- vs. right-hand movements from EEG with a classical band-pass → CSP → LDA/SVM pipeline,
 compared with EEGNet, evaluated within subjects with nested cross-validation, permutation tests and group
 statistics on two public datasets.** Then the harder questions: how well does it work on people it has never seen,
 compared with published numbers; what happens when the recordings arrive as a live stream; can it tell when nobody
-wants to steer; and a short closed-loop demo.
+wants to steer; a short closed-loop demo; and do other pre-processing choices or a Riemannian classifier change the
+picture.
 
 ## Results
 
@@ -232,6 +236,56 @@ closed. The ball returns to the centre at every cue; touching the cued target is
 This is a replay of a recording: the participant never saw this ball, so it shows that the processing chain works
 in real time, not how well someone could control it with feedback.
 
+## Pre-processing choices and a Riemannian baseline
+
+A reader asked how the band-pass and notch were chosen, how artefacts are handled before epoching, and how CSP + LDA
+compares with Riemannian geometry on the same splits. `python -m mi_decoder variants --dataset <dataset> --mode full`
+answers with measurements: it keeps the subjects, trials and outer folds of the main run, changes one pre-processing
+step at a time and evaluates CSP + LDA, MDM (minimum distance to the Riemannian class means) and tangent space +
+logistic regression (pyRiemann, OAS-shrunk covariances, no tuning). CSP + LDA with the default pre-processing
+reproduces the main table subject by subject (largest difference below 0.0001, the rounding of
+the CSV files).
+
+| Pre-processing | A: CSP + LDA | A: MDM | A: TS + LR | B: CSP + LDA | B: MDM | B: TS + LR |
+|---|---|---|---|---|---|---|
+| 8–30 Hz (main run) | 0.570 | 0.510 | 0.570 | 0.785 | 0.773 | 0.802 |
+| + notch at the mains frequency | 0.570 | 0.510 | 0.570 | 0.785 | 0.773 | 0.802 |
+| 4–40 Hz | 0.544 * | 0.498 | 0.566 | 0.728 | 0.743 | 0.745 |
+| 8–13 Hz (mu only) | 0.551 | 0.534 | 0.568 | 0.734 | 0.740 | 0.738 |
+| 13–30 Hz (beta only) | 0.556 | 0.506 | 0.559 | 0.764 | 0.789 | 0.802 |
+| + ICA, eye components removed | 0.576 | 0.512 | 0.572 | 0.775 | 0.770 | 0.789 |
+| + EOG regression | – | – | – | 0.785 | 0.772 | 0.794 |
+| + outlier training trials dropped | 0.573 | 0.517 | 0.570 | 0.786 | 0.774 | 0.800 |
+
+Mean accuracy over 106 (A) and 9 (B) subjects. \* = differs from the 8–30 Hz row of the same model in a paired
+two-sided Wilcoxon test across subjects, Holm-corrected over all 18 (A) or 21 (B) variant comparisons, p < 0.05.
+Every variant changes one thing in front of the epoching (band, notch, ICA, EOG regression) or drops training
+trials whose peak-to-peak amplitude lies more than 3 robust SDs above the fold's median; test trials are never
+dropped.
+
+* **Notch:** the mains peak stands out of the raw spectrum by a median of 7 dB in A (up to 44 dB) and
+  11 dB in B, but the 8–30 Hz FIR filter already attenuates 60 Hz by 98 dB (A) and 50 Hz by
+  69 dB (B). An extra notch is redundant here; it matters only for wide-band features.
+* **Artefacts:** ICA removed a median of 1 (A, Fp1/Fp2 as stand-in for EOG) and 1 (B) eye
+  components per subject; the outlier rule dropped a median of 0.0 % (A) and 0.7 % (B) of the training
+  trials. Blinks are slow and mostly below 8 Hz, so the band-pass removes most of them already.
+* **Riemannian models**, difference to CSP + LDA with the default pre-processing:
+  * TS + LR in A: -0.001, Holm p = 1.000, better for 48 and worse for 57 of 106 subjects
+  * TS + LR in B: +0.017, Holm p = 1.000, better for 6 and worse for 3 of 9 subjects
+  * MDM in A: -0.061, Holm p < 0.001, better for 29 and worse for 73 of 106 subjects; over the group not distinguishable from chance (p = 0.588)
+  * MDM in B: -0.012, Holm p = 1.000, better for 4 and worse for 4 of 9 subjects
+
+  Tangent space + logistic regression is as good as CSP + LDA without any tuning. MDM weighs all directions of the
+  covariance equally; with 64 channels and short trials in A, the many uninformative directions drown the few that
+  carry the ERD.
+
+<p align="center">
+  <img src="results/physionet/variants-full/figures/variants.png" width="900" alt="Accuracy change per subject for every pre-processing variant and model, dataset A">
+</p>
+<p align="center">
+  <img src="results/bnci2014_001/variants-full/figures/riemann_vs_csp.png" width="640" alt="MDM and TS + LR against CSP + LDA per subject, dataset B">
+</p>
+
 ## Method
 
 ```mermaid
@@ -295,6 +349,7 @@ python -m mi_decoder compare                                   # our numbers nex
 python -m mi_decoder online --mode full                        # pseudo-online replay of dataset B
 python -m mi_decoder idle --mode full                          # idle detection (rest vs. control gate)
 python -m mi_decoder demo                                      # closed-loop demo video
+python -m mi_decoder variants --dataset physionet --mode full  # pre-processing variants, MDM and TS + LR
 pip install -r requirements-dev.lock && pytest                 # tests (some download subject 1)
 ```
 
@@ -317,6 +372,7 @@ src/mi_decoder/
   online.py                 causal filter, ring buffer, streaming decoder, replay, latency and drift
   idle.py                   rest-vs-control detector, gate, operating curve
   demo.py                   closed-loop demo video
+  variants.py               pre-processing variants and Riemannian models on the main run's folds
   plots.py                  figures
   reference.py              reproduction of the official MNE CSP example (plausibility check)
   __main__.py               command line
@@ -326,6 +382,7 @@ tests/                      unit tests on synthetic data, leakage test, integrat
 results/<dataset>/<mode>/   metrics_per_subject.csv, model_comparison.csv, hyperparameters.csv,
                             time_resolved_accuracy.csv, excluded_subjects.csv, summary.json, figures/
 results/<dataset>/loso-*/   leave-one-subject-out per protocol; online-*/, idle-*/ for dataset B
+results/<dataset>/variants-*/  pre-processing variants and Riemannian models
 results/demo/               demo video, preview, frames and summary
 docs/umsetzung/             requirements matrix, decisions and progress log (German)
 ```
@@ -340,6 +397,9 @@ docs/umsetzung/             requirements matrix, decisions and progress log (Ger
   nothing here shows how well someone could control it with feedback.
 * **Idle detection is not good enough yet:** with the default threshold the gate still opens several times per
   minute of rest; it shows the problem and the trade-off, not a solution.
+* **Variants one at a time:** every pre-processing variant changes a single step; combinations (e.g. a wider band
+  together with ICA) and tuned Riemannian models were not tested. Dataset A has no EOG electrodes, so ICA there
+  uses the frontal EEG channels Fp1/Fp2 to find eye components and EOG regression is not run.
 * **No clinical claim:** research and learning demonstration on public data from healthy participants; not a
   medical device.
 * **Large differences between subjects:** many subjects stay at chance ("BCI inefficiency"); the group statistics
