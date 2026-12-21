@@ -137,6 +137,36 @@ def notch_filter(raw: mne.io.BaseRaw, line_freq: float) -> mne.io.BaseRaw:
     return raw.copy().notch_filter(freqs, picks="eeg", method="fir", phase="zero", verbose="error")
 
 
+def line_noise(raw: mne.io.BaseRaw, line_freq: float) -> tuple[float, np.ndarray, np.ndarray]:
+    """How far the mains frequency stands out of the broadband spectrum.
+
+    Returns
+    -------
+    peak_db : float
+        Power at the mains frequency over the median power 2–5 Hz beside it, in dB.
+    freqs : ndarray
+        Frequencies of the spectrum (0.5 Hz steps).
+    psd_db : ndarray
+        Spectrum averaged over channels, in dB re 1 µV²/Hz.
+    """
+    eeg = raw.copy().pick("eeg").set_eeg_reference("average", projection=False, verbose="error")
+    sfreq = eeg.info["sfreq"]
+    spectrum = eeg.compute_psd(
+        method="welch", fmin=1.0, fmax=sfreq / 2 - 1, n_fft=int(2 * sfreq), verbose="error"
+    )
+    freqs, psd = spectrum.freqs, spectrum.get_data().mean(axis=0)
+    distance = np.abs(freqs - line_freq)
+    peak = psd[np.argmin(distance)]
+    beside = psd[(distance >= 2) & (distance <= 5)]
+    return float(10 * np.log10(peak / np.median(beside))), freqs, 10 * np.log10(psd * 1e12)
+
+
+def filter_gain_db(sfreq: float, pre, freq: float) -> float:
+    """Gain of the band-pass FIR filter at one frequency, in dB."""
+    _, response = signal.freqz(filter_coefficients(sfreq, pre), worN=[freq], fs=sfreq)
+    return float(20 * np.log10(np.abs(response[0])))
+
+
 def remove_eye_components(
     sessions: dict[str, mne.io.BaseRaw],
     dataset: DatasetConfig,
@@ -261,36 +291,6 @@ def build_variant_model(name: str, cfg: Config, rank: int) -> BaseEstimator:
     if name == "ts_lr":
         return make_ts_lr(var.covariance, var.ts_lr_C)
     raise ValueError(f"Unknown model {name!r}")
-
-
-def line_noise(raw: mne.io.BaseRaw, line_freq: float) -> tuple[float, np.ndarray, np.ndarray]:
-    """How far the mains frequency stands out of the broadband spectrum.
-
-    Returns
-    -------
-    peak_db : float
-        Power at the mains frequency over the median power 2–5 Hz beside it, in dB.
-    freqs : ndarray
-        Frequencies of the spectrum (0.5 Hz steps).
-    psd_db : ndarray
-        Spectrum averaged over channels, in dB re 1 µV²/Hz.
-    """
-    eeg = raw.copy().pick("eeg").set_eeg_reference("average", projection=False, verbose="error")
-    sfreq = eeg.info["sfreq"]
-    spectrum = eeg.compute_psd(
-        method="welch", fmin=1.0, fmax=sfreq / 2 - 1, n_fft=int(2 * sfreq), verbose="error"
-    )
-    freqs, psd = spectrum.freqs, spectrum.get_data().mean(axis=0)
-    distance = np.abs(freqs - line_freq)
-    peak = psd[np.argmin(distance)]
-    beside = psd[(distance >= 2) & (distance <= 5)]
-    return float(10 * np.log10(peak / np.median(beside))), freqs, 10 * np.log10(psd * 1e12)
-
-
-def filter_gain_db(sfreq: float, pre, freq: float) -> float:
-    """Gain of the band-pass FIR filter at one frequency, in dB."""
-    _, response = signal.freqz(filter_coefficients(sfreq, pre), worN=[freq], fs=sfreq)
-    return float(20 * np.log10(np.abs(response[0])))
 
 
 @dataclass

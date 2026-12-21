@@ -14,36 +14,6 @@ from mi_decoder.config import DEFAULT_CONFIG, load_config
 from mi_decoder.evaluation import holm
 
 
-@pytest.mark.parametrize("factory", [models.make_mdm, models.make_ts_lr])
-def test_riemannian_models_decode_variance_differences(factory, mi_arrays):
-    X, y, _ = mi_arrays
-    scores = cross_val_score(factory(), X * 1e-5, y, cv=StratifiedKFold(5))
-    assert scores.mean() > 0.85
-
-
-def test_riemannian_models_handle_average_reference_rank(mi_arrays):
-    """After the average reference the covariance has rank C − 1; OAS shrinkage must cope."""
-    X, y, _ = mi_arrays
-    X = (X - X.mean(axis=1, keepdims=True)) * 1e-5
-    assert np.linalg.matrix_rank(X[0] @ X[0].T) == X.shape[1] - 1
-    for factory in (models.make_mdm, models.make_ts_lr):
-        clf = factory().fit(X, y)
-        assert np.isfinite(clf.predict_proba(X)).all()
-
-
-def test_ts_lr_feature_count_is_upper_triangle(mi_arrays):
-    X, y, _ = mi_arrays
-    clf = models.make_ts_lr().fit(X, y)
-    n = X.shape[1]
-    assert clf.named_steps["lr"].coef_.shape == (1, n * (n + 1) // 2)
-
-
-def test_holm_matches_hand_calculation():
-    # sorted 0.01, 0.02, 0.04 → ×3, ×2, ×1 = 0.03, 0.04, 0.04 (kept monotone)
-    np.testing.assert_allclose(holm(np.array([0.04, 0.01, 0.02])), [0.04, 0.03, 0.04])
-    np.testing.assert_allclose(holm(np.array([0.5, 0.9])), [1.0, 1.0])
-
-
 def test_outlier_trials_flags_only_the_large_trial():
     rng = np.random.default_rng(0)
     X = rng.standard_normal((40, 4, 100))
@@ -68,17 +38,6 @@ def test_rejection_touches_training_trials_only(mi_arrays):
     assert clf.n_rejected_ == flagged.sum()
     assert clf.predict(X).shape == y.shape  # every test trial still gets a prediction
     assert clf.decision_function(X).shape == y.shape
-
-
-def test_rejection_wrapper_is_clonable_and_offers_predict_proba(mi_arrays):
-    from sklearn.base import clone
-
-    X, y, _ = mi_arrays
-    wrapper = variants.RejectTrainingOutliers(models.make_mdm(), n_mad=2.5)
-    copy = clone(wrapper)
-    assert copy.n_mad == 2.5
-    assert copy.fit(X, y).predict_proba(X).shape == (len(y), 2)
-    assert not hasattr(variants.RejectTrainingOutliers(models.make_mdm()), "decision_function")
 
 
 def test_notch_removes_the_mains_line(raw_factory):
@@ -157,6 +116,47 @@ def test_variant_names_depend_on_eog_electrodes(cfg):
     names = cfg.variants.names("bnci2014_001")
     assert names[0] == "default" and names[-1] == "reject_train"
     assert "eog_regression" in names and "ica_eog" in names
+
+
+def test_holm_matches_hand_calculation():
+    # sorted 0.01, 0.02, 0.04 → ×3, ×2, ×1 = 0.03, 0.04, 0.04 (kept monotone)
+    np.testing.assert_allclose(holm(np.array([0.04, 0.01, 0.02])), [0.04, 0.03, 0.04])
+    np.testing.assert_allclose(holm(np.array([0.5, 0.9])), [1.0, 1.0])
+
+
+@pytest.mark.parametrize("factory", [models.make_mdm, models.make_ts_lr])
+def test_riemannian_models_decode_variance_differences(factory, mi_arrays):
+    X, y, _ = mi_arrays
+    scores = cross_val_score(factory(), X * 1e-5, y, cv=StratifiedKFold(5))
+    assert scores.mean() > 0.85
+
+
+def test_riemannian_models_handle_average_reference_rank(mi_arrays):
+    """After the average reference the covariance has rank C − 1; OAS shrinkage must cope."""
+    X, y, _ = mi_arrays
+    X = (X - X.mean(axis=1, keepdims=True)) * 1e-5
+    assert np.linalg.matrix_rank(X[0] @ X[0].T) == X.shape[1] - 1
+    for factory in (models.make_mdm, models.make_ts_lr):
+        clf = factory().fit(X, y)
+        assert np.isfinite(clf.predict_proba(X)).all()
+
+
+def test_ts_lr_feature_count_is_upper_triangle(mi_arrays):
+    X, y, _ = mi_arrays
+    clf = models.make_ts_lr().fit(X, y)
+    n = X.shape[1]
+    assert clf.named_steps["lr"].coef_.shape == (1, n * (n + 1) // 2)
+
+
+def test_rejection_wrapper_is_clonable_and_offers_predict_proba(mi_arrays):
+    from sklearn.base import clone
+
+    X, y, _ = mi_arrays
+    wrapper = variants.RejectTrainingOutliers(models.make_mdm(), n_mad=2.5)
+    copy = clone(wrapper)
+    assert copy.n_mad == 2.5
+    assert copy.fit(X, y).predict_proba(X).shape == (len(y), 2)
+    assert not hasattr(variants.RejectTrainingOutliers(models.make_mdm()), "decision_function")
 
 
 def test_comparison_rows_build_two_holm_families():

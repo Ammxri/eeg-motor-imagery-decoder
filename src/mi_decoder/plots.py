@@ -538,5 +538,6 @@ def plot_line_noise(
         ylabel="Subjects",
         title="Mains peak per subject",
     )
+    right.yaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
     right.grid(alpha=0.3)
     return _save(fig, path)

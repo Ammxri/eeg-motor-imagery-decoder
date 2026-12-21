@@ -120,7 +120,7 @@ demo:                             # closed-loop demo video, see mi_decoder.demo
 variants:                         # step-14: pre-processing choices and Riemannian models, same folds as run
   models: [csp_lda, mdm, ts_lr]   # csp_lda links the variants to the main run (must reproduce it)
   covariance: oas                 # shrinkage: average-referenced covariances have rank C - 1
-  ts_lr_C: 1.0                    # logistic regression in the tangent space (MOABB's TS + LR setting)
+  ts_lr_C: 1.0                    # logistic regression in the tangent space (sklearn default, untuned)
   line_freq:                      # mains frequency where the data were recorded
     physionet: 60.0               # BCI2000 at the Wadsworth Center, New York (USA)
     bnci2014_001: 50.0            # Graz (Austria); the amplifier's 50 Hz notch was already on
