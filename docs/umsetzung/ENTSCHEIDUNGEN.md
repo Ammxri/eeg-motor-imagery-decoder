@@ -33,7 +33,8 @@ als Tags `step-11` ff.; der private Guide wird um Kapitel ergänzt (D-01 gilt we
 Part 1“ (Vorwort und Kapitel 1–5, Stand v1.0.0) hängt als PDF am Release v1.0.0, und das README verlinkt sie oben.
 Das ändert D-01 nur für diesen Teil: Der vollständige Guide bleibt privat, und im Repository selbst liegt kein PDF.
 
-**D-04 Schritt 14 auf eine Leserfrage hin (21.12.2026).** Ein Kommentar unter dem Reddit-Beitrag zu Teil 1 fragt,
+**D-04 Schritt 14 auf eine Leserfrage hin (21.12.2026).** Ein Kommentar unter dem
+[Reddit-Beitrag zu Teil 1](https://www.reddit.com/r/BCI/comments/1ykoucv/free_stepbystep_guide_rebuilding_a_motorimagery/) fragt,
 wie Bandpass und Notch gewählt und Artefakte vor dem Epoching behandelt wurden, und nach einem Vergleich von
 CSP + LDA mit Riemann-Verfahren (pyRiemann) auf denselben Splits. Der Projektverantwortliche entscheidet: echte
 Läufe statt nur Text. `step-14` bringt `variants.py` (Vorverarbeitungs-Varianten, MDM und Tangentialraum + LR auf

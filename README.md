@@ -239,7 +239,8 @@ in real time, not how well someone could control it with feedback.
 
 ## Pre-processing choices and a Riemannian baseline
 
-A reader asked how the band-pass and notch were chosen, how artefacts are handled before epoching, and how CSP + LDA
+A [reader on r/BCI](https://www.reddit.com/r/BCI/comments/1ykoucv/free_stepbystep_guide_rebuilding_a_motorimagery/)
+asked how the band-pass and notch were chosen, how artefacts are handled before epoching, and how CSP + LDA
 compares with Riemannian geometry on the same splits. `python -m mi_decoder variants --dataset <dataset> --mode full`
 answers with measurements: it keeps the subjects, trials and outer folds of the main run, changes one pre-processing
 step at a time and evaluates CSP + LDA, MDM (minimum distance to the Riemannian class means) and tangent space +
