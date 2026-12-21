@@ -8,9 +8,6 @@
 📘 **[Learning and Rebuild Guide, Part 1 (PDF, 105 pages)](https://github.com/Ammxri/eeg-motor-imagery-decoder/releases/download/v1.0.0/Motor-Imagery-EEG-Decoder-Guide-Part-1.pdf)**
 – the big picture, neurophysiology, setup, data and preprocessing, step by step (tags `step-01` to `step-03`,
 written for release v1.0.0).
-📘 **[Part 3 (PDF, 118 pages)](https://github.com/Ammxri/eeg-motor-imagery-decoder/releases/download/v1.2.0/Motor-Imagery-EEG-Decoder-Guide-Part-3.pdf)**
-– leave-one-subject-out, pseudo-online, idle detection and the demo, plus pre-processing choices and a Riemannian
-baseline (tags `step-11` to `step-14`).
 
 **Decoding imagined left- vs. right-hand movements from EEG with a classical band-pass → CSP → LDA/SVM pipeline,
 compared with EEGNet, evaluated within subjects with nested cross-validation, permutation tests and group
