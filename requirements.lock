@@ -232,7 +232,9 @@ pymatreader==1.3.2
 pyparsing==3.3.3
     # via matplotlib
 pyriemann==0.12
-    # via moabb
+    # via
+    #   mi-decoder (pyproject.toml)
+    #   moabb
 python-dateutil==2.9.0.post0
     # via
     #   botocore

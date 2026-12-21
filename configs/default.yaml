@@ -117,6 +117,28 @@ demo:                             # closed-loop demo video, see mi_decoder.demo
   speed: 0.6                      # track widths per second at full confidence
   hit_level: 0.8                  # |x| at which a target counts as hit or missed
 
+variants:                         # step-14: pre-processing choices and Riemannian models, same folds as run
+  models: [csp_lda, mdm, ts_lr]   # csp_lda links the variants to the main run (must reproduce it)
+  covariance: oas                 # shrinkage: average-referenced covariances have rank C - 1
+  ts_lr_C: 1.0                    # logistic regression in the tangent space (sklearn default, untuned)
+  line_freq:                      # mains frequency where the data were recorded
+    physionet: 60.0               # BCI2000 at the Wadsworth Center, New York (USA)
+    bnci2014_001: 50.0            # Graz (Austria); the amplifier's 50 Hz notch was already on
+  bands:                          # alternatives to the 8-30 Hz band-pass (same FIR design)
+    bp_4_40: [4.0, 40.0]          # wide: adds theta and low gamma
+    bp_8_13: [8.0, 13.0]          # mu rhythm only
+    bp_13_30: [13.0, 30.0]        # beta rhythm only
+  ica_n_components: 15            # ICA on the continuous EEG before epoching
+  ica_band: [1.0, 40.0]           # ICA is fitted on a 1-40 Hz copy (drifts disturb it), applied to the original
+  ica_threshold: 3.0              # z-score of a component's correlation with the eye channels (MNE default)
+  eog_channels:                   # channels that see the eyes best
+    physionet: [Fp1, Fp2]         # no EOG electrodes: the frontopolar EEG channels stand in
+    bnci2014_001: [EOG1, EOG2, EOG3]
+  eog_regression:                 # subtract the EOG channels by least squares (needs real EOG electrodes)
+    physionet: false              # Fp1/Fp2 are EEG: regressing on them would remove frontal brain signal
+    bnci2014_001: true
+  reject_mad: 3.0                 # training trials with log peak-to-peak > median + 3 robust SD are dropped
+
 reference:                        # official MNE CSP example (plausibility check)
   subject: 1
   runs: [6, 10, 14]               # imagined hands vs. feet

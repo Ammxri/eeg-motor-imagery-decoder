@@ -1,6 +1,6 @@
 # Fortschritt – EEG Motor-Imagery Decoder
 
-Freigabemodus A (A-01). Git: Arbeitszweig `dev`, Feature-Branches `feat/step-NN-…`, Tags `step-01` … `step-13`;
+Freigabemodus A (A-01). Git: Arbeitszweig `dev`, Feature-Branches `feat/step-NN-…`, Tags `step-01` … `step-14`;
 `main` erhält den Stand zur Abnahme. Kein Push ohne Freigabe.
 
 ## Phasen
@@ -62,6 +62,26 @@ Fast-Forward auf `dev` (71711b7). Nach Freigabe (09.12.2026) `main`, `dev` und d
 `v1.1.0` gepusht; CI für `main` und `dev` grün. Am 10.12.2026 Release „v1.1.0 – Leave-one-subject-out,
 pseudo-online, idle detection, closed-loop demo“ aus dem Tag `v1.1.0` angelegt (ohne Anhang, Guide privat nach
 D-01). README auf github.com geprüft: Tabellen, Abbildungen, GIF und Mermaid-Diagramm werden dargestellt.
+
+## Leserfrage nach v1.1.0 (D-04, 21.12.2026)
+
+| Schritt | Inhalt | Tag | Ergebnis |
+|---|---|---|---|
+| X-06 | Vorverarbeitungs-Varianten und Riemann-Modelle auf den Folds von `run` (`variants.py`) | `step-14` | siehe unten; README „Pre-processing choices and a Riemannian baseline“ |
+
+Endläufe (Revision db01cb8, sauberer Stand), mittlere Accuracy mit der Standard-Vorverarbeitung:
+
+| Lauf | Probanden | Laufzeit | CSP + LDA | MDM | TS + LR |
+|---|---|---|---|---|---|
+| physionet variants-full | 106 | 7,6 min | 0,570 | 0,510 | 0,570 |
+| bnci2014_001 variants-full | 9 | 2,0 min | 0,785 | 0,773 | 0,802 |
+
+CSP + LDA mit Standard-Vorverarbeitung reproduziert den Hauptlauf je Proband (größte Abweichung 0,00004, Rundung
+der CSV). Notch ohne messbare Wirkung: Der Bandpass dämpft die Netzfrequenz schon um 98 dB (A) bzw. 69 dB (B).
+Holm-signifikant in der Familie „Variante gegen Standard“ ist nur 4–40 Hz mit CSP + LDA in A (−0,027, Holm
+p = 0,045). ICA, EOG-Regression und Trial-Ausschluss verändern die Accuracy um weniger als einen Prozentpunkt.
+TS + LR gegen CSP + LDA: −0,001 (A), +0,017 (B), beides nicht signifikant. MDM: −0,061 in A (Holm p < 0,001,
+gegen Zufall p = 0,59), −0,012 in B.
 
 ## Tests
 

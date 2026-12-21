@@ -199,6 +199,41 @@ class DemoConfig:
 
 
 @dataclass(frozen=True)
+class VariantsConfig:
+    """Pre-processing variants and Riemannian models on the main run's folds (step-14).
+
+    Every variant changes one thing in front of the epoching (band edges, a
+    notch, ICA) or in the training (rejecting high-amplitude trials); the
+    subjects, trials and outer folds stay those of ``run``.
+    """
+
+    models: tuple[str, ...] = ("csp_lda", "mdm", "ts_lr")
+    covariance: str = "oas"
+    ts_lr_C: float = 1.0
+    line_freq: dict[str, float] = field(default_factory=dict)
+    bands: dict[str, list[float]] = field(default_factory=dict)
+    ica_n_components: int = 15
+    ica_band: tuple[float, float] = (1.0, 40.0)
+    ica_threshold: float = 3.0
+    eog_channels: dict[str, list[str]] = field(default_factory=dict)
+    eog_regression: dict[str, bool] = field(default_factory=dict)
+    reject_mad: float = 3.0
+
+    def names(self, dataset: str) -> list[str]:
+        """Variants of one dataset in report order; ``default`` is the pre-processing of ``run``.
+
+        ``eog_regression`` needs real EOG electrodes and only appears where
+        ``eog_regression[dataset]`` is true.
+        """
+        eog = ["eog_regression"] if self.eog_regression.get(dataset, False) else []
+        return ["default", "notch", *self.bands, "ica_eog", *eog, "reject_train"]
+
+
+#: Models that ``variants`` can evaluate (``csp_lda`` is required as the link to ``run``).
+VARIANT_MODELS = ("csp_lda", "mdm", "ts_lr")
+
+
+@dataclass(frozen=True)
 class Config:
     """The complete configuration."""
 
@@ -216,6 +251,7 @@ class Config:
     online: OnlineConfig
     idle: IdleConfig
     demo: DemoConfig
+    variants: VariantsConfig
 
     def dataset(self, name: str) -> DatasetConfig:
         """Return the settings of one dataset or raise a helpful error."""
@@ -281,6 +317,21 @@ def _validate(cfg: Config) -> None:
     for span in (online.train_window_ends, online.decision_window):
         if not 0 <= span[0] < span[1]:
             raise ValueError(f"online: invalid time span {span} (seconds after the cue)")
+    var = cfg.variants
+    if "csp_lda" not in var.models or not set(var.models) <= set(VARIANT_MODELS):
+        raise ValueError(f"variants.models must contain csp_lda and come from {VARIANT_MODELS}")
+    for key in ("line_freq", "eog_channels", "eog_regression"):
+        if sorted(getattr(var, key)) != sorted(cfg.datasets):
+            raise ValueError(f"variants.{key} needs one entry per dataset")
+    for name, band in var.bands.items():
+        if name in ("default", "notch", "ica_eog", "eog_regression", "reject_train"):
+            raise ValueError(f"variants.bands: {name!r} is a reserved variant name")
+        if len(band) != 2 or not 0 < band[0] < band[1]:
+            raise ValueError(f"variants.bands.{name}: need [l_freq, h_freq] with 0 < l < h")
+    if not 0 < var.ica_band[0] < var.ica_band[1] or var.ica_n_components < 2:
+        raise ValueError("variants: invalid ICA band or number of components")
+    if var.reject_mad <= 0:
+        raise ValueError("variants.reject_mad must be positive")
     keys = {"dataset", "window", "bandpass", "sessions", "models", "source"}
     for name, proto in loso.protocols.items():
         if set(proto) != keys:
@@ -332,6 +383,7 @@ def load_config(path: str | Path | None = None) -> Config:
         "online",
         "idle",
         "demo",
+        "variants",
     }
     unknown = sorted(set(raw) - top_level)
     if unknown:
@@ -359,6 +411,7 @@ def load_config(path: str | Path | None = None) -> Config:
         online=_section(OnlineConfig, raw.get("online")),
         idle=_section(IdleConfig, raw.get("idle")),
         demo=_section(DemoConfig, raw.get("demo")),
+        variants=_section(VariantsConfig, raw.get("variants")),
     )
     _validate(cfg)
     return cfg

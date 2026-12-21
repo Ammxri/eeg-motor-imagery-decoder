@@ -66,6 +66,7 @@ Stand: 30.11.2026.
 | X-03 | Pseudo-online: Aufnahmen als Live-Stream, Sliding Window, Latenz und Drift | erfüllt (09.12.2026) | `online.py`; `results/bnci2014_001/online-full`: Online 0,771 vs. offline 0,785, Latenz Median 1,0 ms, Drift −0,026 pro Lauf |
 | X-04 | Idle-Erkennung: erkennen, wann niemand steuern will | erfüllt (09.12.2026), Ergebnis schwach | `idle.py`; `results/bnci2014_001/idle-full`: Gate senkt Befehle in Ruhe auf 23 %, aber 5,2 Fehlauslösungen pro Minute; Detektor balanced accuracy 0,63 |
 | X-05 | Closed-Loop-Demo: dekodiertes Signal bewegt etwas, kurzes Video | erfüllt (09.12.2026) | `demo.py`; `results/demo/closed_loop_demo.mp4` (60 s, 3,8 MB) und GIF-Vorschau; Replay, kein Live-Feedback (A-29) |
+| X-06 | Leserfrage (D-04): Bandpass-/Notch-Wahl, Artefakte vor dem Epoching, CSP + LDA gegen Riemann auf denselben Splits | erfüllt (21.12.2026) | `variants.py`; `results/*/variants-full`: Notch wirkungslos (Dämpfung 98/69 dB), ICA/EOG-Regression/Ausschluss < 1 Prozentpunkt, TS + LR 0,570/0,802 gegen CSP + LDA 0,570/0,785 (A/B), MDM in A auf Zufallsniveau |
 
 ## Abnahme
 
