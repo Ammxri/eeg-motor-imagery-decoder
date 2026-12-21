@@ -1,5 +1,6 @@
 """Step-14: Riemannian models, pre-processing variants and their statistics."""
 
+from dataclasses import replace
 from pathlib import Path
 
 import mne
@@ -224,3 +225,25 @@ def _write(tmp_path: Path, change) -> Path:
 def test_invalid_variants_config_is_rejected(tmp_path, change, message):
     with pytest.raises(ValueError, match=message):
         load_config(_write(tmp_path, change))
+
+
+@pytest.mark.data
+@pytest.mark.slow
+def test_run_variants_on_two_physionet_subjects(cfg, tmp_path):
+    physionet = replace(cfg.dataset("physionet"), quick_subjects=(1, 2))
+    small = replace(cfg, datasets={**cfg.datasets, "physionet": physionet})
+    summary = variants.run_variants(small, "physionet", "quick", n_jobs=1, output_dir=tmp_path)
+    assert summary["n_subjects"] == 2
+    table = pd.read_csv(tmp_path / "metrics_per_subject.csv")
+    names = small.variants.names("physionet")
+    assert set(table["variant"]) == set(names)
+    assert set(table["model"]) == {"csp_lda", "mdm", "ts_lr"}
+    assert len(table) == 2 * len(names) * 3
+    # The default variant repeats CSP + LDA of the committed main run for both subjects.
+    assert summary["reproduces_main_run"]["identical"]
+    assert summary["line_noise"]["filter_gain_db"]["default"] < -60
+    families = set(pd.read_csv(tmp_path / "comparisons.csv")["family"])
+    assert families == {"variant_vs_default", "model_vs_csp_lda"}
+    assert (tmp_path / "subject_info.csv").is_file()
+    for name in ("variants.png", "riemann_vs_csp.png", "line_noise.png"):
+        assert (tmp_path / "figures" / name).is_file(), name
