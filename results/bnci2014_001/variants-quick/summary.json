@@ -1,0 +1,1595 @@
+{
+  "metadata": {
+    "dataset": "bnci2014_001",
+    "mode": "quick",
+    "seed": 42,
+    "n_jobs": -1,
+    "timestamp_utc": "2026-12-21T01:06:04+00:00",
+    "git_revision": "db01cb83e248c4f3fc49776a10b0f5db453b025a",
+    "platform": "Windows 11 (AMD64)",
+    "cpu_count": 16,
+    "command": "C:\\Users\\ammar\\Desktop\\Buisness\\Projekte\\eeg-motor-imagery-decoder\\src\\mi_decoder\\__main__.py variants --dataset bnci2014_001 --mode quick",
+    "packages": {
+      "python": "3.13.7",
+      "mi-decoder": "1.0.0",
+      "mne": "1.13.2",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.1.1",
+      "matplotlib": "3.11.2",
+      "torch": "2.15.0+cpu",
+      "braindecode": "2.1.0",
+      "skorch": "1.4.0",
+      "moabb": "1.7.2"
+    },
+    "settings": {
+      "models": [
+        "csp_lda",
+        "mdm",
+        "ts_lr"
+      ],
+      "covariance": "oas",
+      "ts_lr_C": 1.0,
+      "line_freq": {
+        "physionet": 60.0,
+        "bnci2014_001": 50.0
+      },
+      "bands": {
+        "bp_4_40": [
+          4.0,
+          40.0
+        ],
+        "bp_8_13": [
+          8.0,
+          13.0
+        ],
+        "bp_13_30": [
+          13.0,
+          30.0
+        ]
+      },
+      "ica_n_components": 15,
+      "ica_band": [
+        1.0,
+        40.0
+      ],
+      "ica_threshold": 3.0,
+      "eog_channels": {
+        "physionet": [
+          "Fp1",
+          "Fp2"
+        ],
+        "bnci2014_001": [
+          "EOG1",
+          "EOG2",
+          "EOG3"
+        ]
+      },
+      "eog_regression": {
+        "physionet": false,
+        "bnci2014_001": true
+      },
+      "reject_mad": 3.0
+    },
+    "variants": [
+      "default",
+      "notch",
+      "bp_4_40",
+      "bp_8_13",
+      "bp_13_30",
+      "ica_eog",
+      "eog_regression",
+      "reject_train"
+    ],
+    "models": [
+      "csp_lda",
+      "mdm",
+      "ts_lr"
+    ]
+  },
+  "n_subjects": 3,
+  "subjects": [
+    1,
+    2,
+    3
+  ],
+  "excluded_subjects": [],
+  "metrics": {
+    "default": {
+      "csp_lda": {
+        "accuracy": {
+          "mean": 0.8078703703703703,
+          "sd": 0.18126640694862864,
+          "median": 0.8680555555555556,
+          "min": 0.6041666666666666,
+          "max": 0.9513888888888888
+        },
+        "balanced_accuracy": {
+          "mean": 0.8078703703703703,
+          "sd": 0.18126640694862864,
+          "median": 0.8680555555555556,
+          "min": 0.6041666666666666,
+          "max": 0.9513888888888888
+        },
+        "kappa": {
+          "mean": 0.6157407407407408,
+          "sd": 0.3625328138972573,
+          "median": 0.7361111111111112,
+          "min": 0.20833333333333337,
+          "max": 0.9027777777777778
+        },
+        "roc_auc": {
+          "mean": 0.8876028806584362,
+          "sd": 0.17965375033164238,
+          "median": 0.9832175925925926,
+          "min": 0.6803626543209876,
+          "max": 0.9992283950617283
+        }
+      },
+      "mdm": {
+        "accuracy": {
+          "mean": 0.8171296296296298,
+          "sd": 0.202503302315196,
+          "median": 0.9305555555555556,
+          "min": 0.5833333333333334,
+          "max": 0.9375
+        },
+        "balanced_accuracy": {
+          "mean": 0.8171296296296298,
+          "sd": 0.202503302315196,
+          "median": 0.9305555555555556,
+          "min": 0.5833333333333334,
+          "max": 0.9375
+        },
+        "kappa": {
+          "mean": 0.6342592592592592,
+          "sd": 0.40500660463039206,
+          "median": 0.8611111111111112,
+          "min": 0.16666666666666663,
+          "max": 0.875
+        },
+        "roc_auc": {
+          "mean": 0.879243827160494,
+          "sd": 0.19721262220882801,
+          "median": 0.9872685185185186,
+          "min": 0.6516203703703705,
+          "max": 0.9988425925925926
+        }
+      },
+      "ts_lr": {
+        "accuracy": {
+          "mean": 0.8356481481481483,
+          "sd": 0.17641258225238565,
+          "median": 0.9375,
+          "min": 0.6319444444444444,
+          "max": 0.9375
+        },
+        "balanced_accuracy": {
+          "mean": 0.8356481481481483,
+          "sd": 0.17641258225238565,
+          "median": 0.9375,
+          "min": 0.6319444444444444,
+          "max": 0.9375
+        },
+        "kappa": {
+          "mean": 0.6712962962962963,
+          "sd": 0.35282516450477136,
+          "median": 0.875,
+          "min": 0.26388888888888884,
+          "max": 0.875
+        },
+        "roc_auc": {
+          "mean": 0.8759645061728394,
+          "sd": 0.19981802668096554,
+          "median": 0.9826388888888888,
+          "min": 0.6454475308641975,
+          "max": 0.9998070987654322
+        }
+      }
+    },
+    "notch": {
+      "csp_lda": {
+        "accuracy": {
+          "mean": 0.8078703703703703,
+          "sd": 0.18126640694862864,
+          "median": 0.8680555555555556,
+          "min": 0.6041666666666666,
+          "max": 0.9513888888888888
+        },
+        "balanced_accuracy": {
+          "mean": 0.8078703703703703,
+          "sd": 0.18126640694862864,
+          "median": 0.8680555555555556,
+          "min": 0.6041666666666666,
+          "max": 0.9513888888888888
+        },
+        "kappa": {
+          "mean": 0.6157407407407408,
+          "sd": 0.3625328138972573,
+          "median": 0.7361111111111112,
+          "min": 0.20833333333333337,
+          "max": 0.9027777777777778
+        },
+        "roc_auc": {
+          "mean": 0.8876028806584362,
+          "sd": 0.17965375033164238,
+          "median": 0.9832175925925926,
+          "min": 0.6803626543209876,
+          "max": 0.9992283950617283
+        }
+      },
+      "mdm": {
+        "accuracy": {
+          "mean": 0.8171296296296298,
+          "sd": 0.202503302315196,
+          "median": 0.9305555555555556,
+          "min": 0.5833333333333334,
+          "max": 0.9375
+        },
+        "balanced_accuracy": {
+          "mean": 0.8171296296296298,
+          "sd": 0.202503302315196,
+          "median": 0.9305555555555556,
+          "min": 0.5833333333333334,
+          "max": 0.9375
+        },
+        "kappa": {
+          "mean": 0.6342592592592592,
+          "sd": 0.40500660463039206,
+          "median": 0.8611111111111112,
+          "min": 0.16666666666666663,
+          "max": 0.875
+        },
+        "roc_auc": {
+          "mean": 0.879243827160494,
+          "sd": 0.19721262220882801,
+          "median": 0.9872685185185186,
+          "min": 0.6516203703703705,
+          "max": 0.9988425925925926
+        }
+      },
+      "ts_lr": {
+        "accuracy": {
+          "mean": 0.8356481481481483,
+          "sd": 0.17641258225238565,
+          "median": 0.9375,
+          "min": 0.6319444444444444,
+          "max": 0.9375
+        },
+        "balanced_accuracy": {
+          "mean": 0.8356481481481483,
+          "sd": 0.17641258225238565,
+          "median": 0.9375,
+          "min": 0.6319444444444444,
+          "max": 0.9375
+        },
+        "kappa": {
+          "mean": 0.6712962962962963,
+          "sd": 0.35282516450477136,
+          "median": 0.875,
+          "min": 0.26388888888888884,
+          "max": 0.875
+        },
+        "roc_auc": {
+          "mean": 0.8759645061728394,
+          "sd": 0.19981802668096554,
+          "median": 0.9826388888888888,
+          "min": 0.6454475308641975,
+          "max": 0.9998070987654322
+        }
+      }
+    },
+    "bp_4_40": {
+      "csp_lda": {
+        "accuracy": {
+          "mean": 0.7662037037037037,
+          "sd": 0.21963921267582426,
+          "median": 0.8333333333333334,
+          "min": 0.5208333333333334,
+          "max": 0.9444444444444444
+        },
+        "balanced_accuracy": {
+          "mean": 0.7662037037037036,
+          "sd": 0.2196392126758243,
+          "median": 0.8333333333333334,
+          "min": 0.5208333333333333,
+          "max": 0.9444444444444444
+        },
+        "kappa": {
+          "mean": 0.5324074074074074,
+          "sd": 0.43927842535164857,
+          "median": 0.6666666666666667,
+          "min": 0.04166666666666663,
+          "max": 0.8888888888888888
+        },
+        "roc_auc": {
+          "mean": 0.8219521604938271,
+          "sd": 0.2509908971140173,
+          "median": 0.9363425925925926,
+          "min": 0.5341435185185185,
+          "max": 0.9953703703703703
+        }
+      },
+      "mdm": {
+        "accuracy": {
+          "mean": 0.7592592592592592,
+          "sd": 0.18856862828163246,
+          "median": 0.8611111111111112,
+          "min": 0.5416666666666666,
+          "max": 0.875
+        },
+        "balanced_accuracy": {
+          "mean": 0.7592592592592592,
+          "sd": 0.18856862828163246,
+          "median": 0.8611111111111112,
+          "min": 0.5416666666666666,
+          "max": 0.875
+        },
+        "kappa": {
+          "mean": 0.5185185185185185,
+          "sd": 0.3771372565632648,
+          "median": 0.7222222222222222,
+          "min": 0.08333333333333337,
+          "max": 0.75
+        },
+        "roc_auc": {
+          "mean": 0.8520447530864198,
+          "sd": 0.21080822008427974,
+          "median": 0.9479166666666667,
+          "min": 0.6103395061728395,
+          "max": 0.9978780864197531
+        }
+      },
+      "ts_lr": {
+        "accuracy": {
+          "mean": 0.7453703703703703,
+          "sd": 0.1827238043691286,
+          "median": 0.8402777777777778,
+          "min": 0.5347222222222222,
+          "max": 0.8611111111111112
+        },
+        "balanced_accuracy": {
+          "mean": 0.7453703703703703,
+          "sd": 0.1827238043691286,
+          "median": 0.8402777777777778,
+          "min": 0.5347222222222222,
+          "max": 0.8611111111111112
+        },
+        "kappa": {
+          "mean": 0.49074074074074076,
+          "sd": 0.36544760873825716,
+          "median": 0.6805555555555556,
+          "min": 0.06944444444444442,
+          "max": 0.7222222222222222
+        },
+        "roc_auc": {
+          "mean": 0.8381558641975309,
+          "sd": 0.2329798950023147,
+          "median": 0.9459876543209876,
+          "min": 0.5707947530864198,
+          "max": 0.9976851851851852
+        }
+      }
+    },
+    "bp_8_13": {
+      "csp_lda": {
+        "accuracy": {
+          "mean": 0.773148148148148,
+          "sd": 0.21897952391263462,
+          "median": 0.8194444444444444,
+          "min": 0.5347222222222222,
+          "max": 0.9652777777777778
+        },
+        "balanced_accuracy": {
+          "mean": 0.773148148148148,
+          "sd": 0.21897952391263462,
+          "median": 0.8194444444444444,
+          "min": 0.5347222222222222,
+          "max": 0.9652777777777778
+        },
+        "kappa": {
+          "mean": 0.5462962962962963,
+          "sd": 0.43795904782526923,
+          "median": 0.6388888888888888,
+          "min": 0.06944444444444442,
+          "max": 0.9305555555555556
+        },
+        "roc_auc": {
+          "mean": 0.8561599794238682,
+          "sd": 0.21068633041740892,
+          "median": 0.9552469135802469,
+          "min": 0.6141975308641975,
+          "max": 0.9990354938271605
+        }
+      },
+      "mdm": {
+        "accuracy": {
+          "mean": 0.7893518518518517,
+          "sd": 0.19199013231244413,
+          "median": 0.875,
+          "min": 0.5694444444444444,
+          "max": 0.9236111111111112
+        },
+        "balanced_accuracy": {
+          "mean": 0.7893518518518517,
+          "sd": 0.19199013231244413,
+          "median": 0.875,
+          "min": 0.5694444444444444,
+          "max": 0.9236111111111112
+        },
+        "kappa": {
+          "mean": 0.5787037037037037,
+          "sd": 0.3839802646248882,
+          "median": 0.75,
+          "min": 0.13888888888888884,
+          "max": 0.8472222222222222
+        },
+        "roc_auc": {
+          "mean": 0.8573816872427984,
+          "sd": 0.20131998820373453,
+          "median": 0.9461805555555556,
+          "min": 0.6269290123456791,
+          "max": 0.9990354938271605
+        }
+      },
+      "ts_lr": {
+        "accuracy": {
+          "mean": 0.7800925925925926,
+          "sd": 0.1879281805073592,
+          "median": 0.8402777777777778,
+          "min": 0.5694444444444444,
+          "max": 0.9305555555555556
+        },
+        "balanced_accuracy": {
+          "mean": 0.7800925925925926,
+          "sd": 0.1879281805073592,
+          "median": 0.8402777777777778,
+          "min": 0.5694444444444444,
+          "max": 0.9305555555555556
+        },
+        "kappa": {
+          "mean": 0.5601851851851852,
+          "sd": 0.3758563610147185,
+          "median": 0.6805555555555556,
+          "min": 0.13888888888888884,
+          "max": 0.8611111111111112
+        },
+        "roc_auc": {
+          "mean": 0.84741512345679,
+          "sd": 0.21639323111787043,
+          "median": 0.9427083333333334,
+          "min": 0.5997299382716049,
+          "max": 0.9998070987654322
+        }
+      }
+    },
+    "bp_13_30": {
+      "csp_lda": {
+        "accuracy": {
+          "mean": 0.8125,
+          "sd": 0.166811279853671,
+          "median": 0.8680555555555556,
+          "min": 0.625,
+          "max": 0.9444444444444444
+        },
+        "balanced_accuracy": {
+          "mean": 0.8125,
+          "sd": 0.166811279853671,
+          "median": 0.8680555555555556,
+          "min": 0.625,
+          "max": 0.9444444444444444
+        },
+        "kappa": {
+          "mean": 0.625,
+          "sd": 0.333622559707342,
+          "median": 0.7361111111111112,
+          "min": 0.25,
+          "max": 0.8888888888888888
+        },
+        "roc_auc": {
+          "mean": 0.8642618312757202,
+          "sd": 0.21516447322137217,
+          "median": 0.9816743827160493,
+          "min": 0.6159336419753086,
+          "max": 0.9951774691358024
+        }
+      },
+      "mdm": {
+        "accuracy": {
+          "mean": 0.8148148148148149,
+          "sd": 0.20238419439254066,
+          "median": 0.9027777777777778,
+          "min": 0.5833333333333334,
+          "max": 0.9583333333333334
+        },
+        "balanced_accuracy": {
+          "mean": 0.8148148148148148,
+          "sd": 0.20238419439254068,
+          "median": 0.9027777777777778,
+          "min": 0.5833333333333333,
+          "max": 0.9583333333333333
+        },
+        "kappa": {
+          "mean": 0.6296296296296297,
+          "sd": 0.40476838878508137,
+          "median": 0.8055555555555556,
+          "min": 0.16666666666666663,
+          "max": 0.9166666666666666
+        },
+        "roc_auc": {
+          "mean": 0.8707561728395062,
+          "sd": 0.2123632335607856,
+          "median": 0.9895833333333334,
+          "min": 0.6255787037037037,
+          "max": 0.9971064814814815
+        }
+      },
+      "ts_lr": {
+        "accuracy": {
+          "mean": 0.8125,
+          "sd": 0.20494936893574592,
+          "median": 0.9166666666666666,
+          "min": 0.5763888888888888,
+          "max": 0.9444444444444444
+        },
+        "balanced_accuracy": {
+          "mean": 0.8125,
+          "sd": 0.20494936893574595,
+          "median": 0.9166666666666667,
+          "min": 0.5763888888888888,
+          "max": 0.9444444444444444
+        },
+        "kappa": {
+          "mean": 0.625,
+          "sd": 0.40989873787149184,
+          "median": 0.8333333333333334,
+          "min": 0.1527777777777778,
+          "max": 0.8888888888888888
+        },
+        "roc_auc": {
+          "mean": 0.8784079218106996,
+          "sd": 0.19881336831581614,
+          "median": 0.9878472222222222,
+          "min": 0.6489197530864198,
+          "max": 0.9984567901234568
+        }
+      }
+    },
+    "ica_eog": {
+      "csp_lda": {
+        "accuracy": {
+          "mean": 0.798611111111111,
+          "sd": 0.1851707170274081,
+          "median": 0.8611111111111112,
+          "min": 0.5902777777777778,
+          "max": 0.9444444444444444
+        },
+        "balanced_accuracy": {
+          "mean": 0.798611111111111,
+          "sd": 0.1851707170274081,
+          "median": 0.8611111111111112,
+          "min": 0.5902777777777778,
+          "max": 0.9444444444444444
+        },
+        "kappa": {
+          "mean": 0.5972222222222222,
+          "sd": 0.3703414340548161,
+          "median": 0.7222222222222222,
+          "min": 0.18055555555555558,
+          "max": 0.8888888888888888
+        },
+        "roc_auc": {
+          "mean": 0.8907536008230453,
+          "sd": 0.1737150680412388,
+          "median": 0.9826388888888888,
+          "min": 0.6903935185185185,
+          "max": 0.9992283950617284
+        }
+      },
+      "mdm": {
+        "accuracy": {
+          "mean": 0.8217592592592592,
+          "sd": 0.194485776030509,
+          "median": 0.9305555555555556,
+          "min": 0.5972222222222222,
+          "max": 0.9375
+        },
+        "balanced_accuracy": {
+          "mean": 0.8217592592592592,
+          "sd": 0.194485776030509,
+          "median": 0.9305555555555556,
+          "min": 0.5972222222222222,
+          "max": 0.9375
+        },
+        "kappa": {
+          "mean": 0.6435185185185185,
+          "sd": 0.388971552061018,
+          "median": 0.8611111111111112,
+          "min": 0.19444444444444442,
+          "max": 0.875
+        },
+        "roc_auc": {
+          "mean": 0.8795010288065844,
+          "sd": 0.19693717118891924,
+          "median": 0.9872685185185186,
+          "min": 0.6521990740740741,
+          "max": 0.9990354938271605
+        }
+      },
+      "ts_lr": {
+        "accuracy": {
+          "mean": 0.8263888888888888,
+          "sd": 0.1924500897298753,
+          "median": 0.9375,
+          "min": 0.6041666666666666,
+          "max": 0.9375
+        },
+        "balanced_accuracy": {
+          "mean": 0.8263888888888888,
+          "sd": 0.1924500897298753,
+          "median": 0.9375,
+          "min": 0.6041666666666666,
+          "max": 0.9375
+        },
+        "kappa": {
+          "mean": 0.6527777777777778,
+          "sd": 0.3849001794597505,
+          "median": 0.875,
+          "min": 0.20833333333333337,
+          "max": 0.875
+        },
+        "roc_auc": {
+          "mean": 0.8812371399176956,
+          "sd": 0.19394992081428666,
+          "median": 0.9866898148148149,
+          "min": 0.6574074074074074,
+          "max": 0.9996141975308642
+        }
+      }
+    },
+    "eog_regression": {
+      "csp_lda": {
+        "accuracy": {
+          "mean": 0.8055555555555555,
+          "sd": 0.1851707170274081,
+          "median": 0.8680555555555556,
+          "min": 0.5972222222222222,
+          "max": 0.9513888888888888
+        },
+        "balanced_accuracy": {
+          "mean": 0.8055555555555555,
+          "sd": 0.1851707170274081,
+          "median": 0.8680555555555556,
+          "min": 0.5972222222222222,
+          "max": 0.9513888888888888
+        },
+        "kappa": {
+          "mean": 0.6111111111111112,
+          "sd": 0.37034143405481623,
+          "median": 0.7361111111111112,
+          "min": 0.19444444444444442,
+          "max": 0.9027777777777778
+        },
+        "roc_auc": {
+          "mean": 0.8742283950617283,
+          "sd": 0.2017970969018051,
+          "median": 0.982638888888889,
+          "min": 0.6413966049382716,
+          "max": 0.9986496913580247
+        }
+      },
+      "mdm": {
+        "accuracy": {
+          "mean": 0.8078703703703703,
+          "sd": 0.21295038207605416,
+          "median": 0.9166666666666666,
+          "min": 0.5625,
+          "max": 0.9444444444444444
+        },
+        "balanced_accuracy": {
+          "mean": 0.8078703703703703,
+          "sd": 0.21295038207605416,
+          "median": 0.9166666666666667,
+          "min": 0.5625,
+          "max": 0.9444444444444444
+        },
+        "kappa": {
+          "mean": 0.6157407407407408,
+          "sd": 0.4259007641521083,
+          "median": 0.8333333333333334,
+          "min": 0.125,
+          "max": 0.8888888888888888
+        },
+        "roc_auc": {
+          "mean": 0.8720421810699589,
+          "sd": 0.2086846650828974,
+          "median": 0.9864969135802469,
+          "min": 0.6311728395061729,
+          "max": 0.9984567901234568
+        }
+      },
+      "ts_lr": {
+        "accuracy": {
+          "mean": 0.7962962962962964,
+          "sd": 0.21475444154803655,
+          "median": 0.9097222222222222,
+          "min": 0.5486111111111112,
+          "max": 0.9305555555555556
+        },
+        "balanced_accuracy": {
+          "mean": 0.7962962962962964,
+          "sd": 0.21475444154803663,
+          "median": 0.9097222222222223,
+          "min": 0.548611111111111,
+          "max": 0.9305555555555556
+        },
+        "kappa": {
+          "mean": 0.5925925925925926,
+          "sd": 0.4295088830960731,
+          "median": 0.8194444444444444,
+          "min": 0.09722222222222221,
+          "max": 0.8611111111111112
+        },
+        "roc_auc": {
+          "mean": 0.8731995884773663,
+          "sd": 0.2031481114162173,
+          "median": 0.98070987654321,
+          "min": 0.6388888888888888,
+          "max": 1.0
+        }
+      }
+    },
+    "reject_train": {
+      "csp_lda": {
+        "accuracy": {
+          "mean": 0.8148148148148149,
+          "sd": 0.16958289729067,
+          "median": 0.8680555555555556,
+          "min": 0.625,
+          "max": 0.9513888888888888
+        },
+        "balanced_accuracy": {
+          "mean": 0.8148148148148149,
+          "sd": 0.16958289729067,
+          "median": 0.8680555555555556,
+          "min": 0.625,
+          "max": 0.9513888888888888
+        },
+        "kappa": {
+          "mean": 0.6296296296296297,
+          "sd": 0.33916579458134005,
+          "median": 0.7361111111111112,
+          "min": 0.25,
+          "max": 0.9027777777777778
+        },
+        "roc_auc": {
+          "mean": 0.8865097736625515,
+          "sd": 0.18170787756201714,
+          "median": 0.9834104938271605,
+          "min": 0.6768904320987654,
+          "max": 0.9992283950617283
+        }
+      },
+      "mdm": {
+        "accuracy": {
+          "mean": 0.8148148148148149,
+          "sd": 0.20651210120084207,
+          "median": 0.9305555555555556,
+          "min": 0.5763888888888888,
+          "max": 0.9375
+        },
+        "balanced_accuracy": {
+          "mean": 0.8148148148148149,
+          "sd": 0.20651210120084207,
+          "median": 0.9305555555555556,
+          "min": 0.5763888888888888,
+          "max": 0.9375
+        },
+        "kappa": {
+          "mean": 0.6296296296296297,
+          "sd": 0.41302420240168414,
+          "median": 0.8611111111111112,
+          "min": 0.1527777777777778,
+          "max": 0.875
+        },
+        "roc_auc": {
+          "mean": 0.8800797325102881,
+          "sd": 0.19510930820329989,
+          "median": 0.986496913580247,
+          "min": 0.6548996913580246,
+          "max": 0.9988425925925926
+        }
+      },
+      "ts_lr": {
+        "accuracy": {
+          "mean": 0.8287037037037037,
+          "sd": 0.18245968887906067,
+          "median": 0.9305555555555556,
+          "min": 0.6180555555555556,
+          "max": 0.9375
+        },
+        "balanced_accuracy": {
+          "mean": 0.8287037037037037,
+          "sd": 0.18245968887906067,
+          "median": 0.9305555555555556,
+          "min": 0.6180555555555556,
+          "max": 0.9375
+        },
+        "kappa": {
+          "mean": 0.6574074074074074,
+          "sd": 0.36491937775812133,
+          "median": 0.8611111111111112,
+          "min": 0.23611111111111116,
+          "max": 0.875
+        },
+        "roc_auc": {
+          "mean": 0.875900205761317,
+          "sd": 0.20009208442727294,
+          "median": 0.9828317901234569,
+          "min": 0.6450617283950617,
+          "max": 0.9998070987654322
+        }
+      }
+    }
+  },
+  "group_vs_chance": {
+    "default": {
+      "csp_lda": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      },
+      "mdm": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      },
+      "ts_lr": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      }
+    },
+    "notch": {
+      "csp_lda": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      },
+      "mdm": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      },
+      "ts_lr": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      }
+    },
+    "bp_4_40": {
+      "csp_lda": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      },
+      "mdm": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      },
+      "ts_lr": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      }
+    },
+    "bp_8_13": {
+      "csp_lda": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      },
+      "mdm": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      },
+      "ts_lr": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      }
+    },
+    "bp_13_30": {
+      "csp_lda": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      },
+      "mdm": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      },
+      "ts_lr": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      }
+    },
+    "ica_eog": {
+      "csp_lda": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      },
+      "mdm": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      },
+      "ts_lr": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      }
+    },
+    "eog_regression": {
+      "csp_lda": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      },
+      "mdm": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      },
+      "ts_lr": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      }
+    },
+    "reject_train": {
+      "csp_lda": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      },
+      "mdm": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      },
+      "ts_lr": {
+        "n_subjects": 3,
+        "statistic": 6.0,
+        "pvalue": 0.125,
+        "chance": 0.5
+      }
+    }
+  },
+  "comparisons": [
+    {
+      "family": "variant_vs_default",
+      "a": "notch",
+      "b": "default",
+      "variant": "notch",
+      "model": "csp_lda",
+      "n_subjects": 3,
+      "mean_difference": 0.0,
+      "median_difference": 0.0,
+      "n_first_better": 0,
+      "n_second_better": 0,
+      "statistic": 0.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "bp_4_40",
+      "b": "default",
+      "variant": "bp_4_40",
+      "model": "csp_lda",
+      "n_subjects": 3,
+      "mean_difference": -0.04166666666666663,
+      "median_difference": -0.03472222222222221,
+      "n_first_better": 0,
+      "n_second_better": 3,
+      "statistic": 0.0,
+      "pvalue": 0.25,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "bp_8_13",
+      "b": "default",
+      "variant": "bp_8_13",
+      "model": "csp_lda",
+      "n_subjects": 3,
+      "mean_difference": -0.03472222222222221,
+      "median_difference": -0.04861111111111116,
+      "n_first_better": 1,
+      "n_second_better": 2,
+      "statistic": 1.0,
+      "pvalue": 0.5,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "bp_13_30",
+      "b": "default",
+      "variant": "bp_13_30",
+      "model": "csp_lda",
+      "n_subjects": 3,
+      "mean_difference": 0.00462962962962965,
+      "median_difference": 0.02083333333333337,
+      "n_first_better": 2,
+      "n_second_better": 1,
+      "statistic": 3.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "ica_eog",
+      "b": "default",
+      "variant": "ica_eog",
+      "model": "csp_lda",
+      "n_subjects": 3,
+      "mean_difference": -0.009259259259259226,
+      "median_difference": -0.00694444444444442,
+      "n_first_better": 0,
+      "n_second_better": 3,
+      "statistic": 0.0,
+      "pvalue": 0.25,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "eog_regression",
+      "b": "default",
+      "variant": "eog_regression",
+      "model": "csp_lda",
+      "n_subjects": 3,
+      "mean_difference": -0.0023148148148148064,
+      "median_difference": 0.0,
+      "n_first_better": 0,
+      "n_second_better": 1,
+      "statistic": 0.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "reject_train",
+      "b": "default",
+      "variant": "reject_train",
+      "model": "csp_lda",
+      "n_subjects": 3,
+      "mean_difference": 0.006944444444444457,
+      "median_difference": 0.0,
+      "n_first_better": 1,
+      "n_second_better": 0,
+      "statistic": 0.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "notch",
+      "b": "default",
+      "variant": "notch",
+      "model": "mdm",
+      "n_subjects": 3,
+      "mean_difference": 0.0,
+      "median_difference": 0.0,
+      "n_first_better": 0,
+      "n_second_better": 0,
+      "statistic": 0.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "bp_4_40",
+      "b": "default",
+      "variant": "bp_4_40",
+      "model": "mdm",
+      "n_subjects": 3,
+      "mean_difference": -0.057870370370370385,
+      "median_difference": -0.05555555555555558,
+      "n_first_better": 0,
+      "n_second_better": 3,
+      "statistic": 0.0,
+      "pvalue": 0.25,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "bp_8_13",
+      "b": "default",
+      "variant": "bp_8_13",
+      "model": "mdm",
+      "n_subjects": 3,
+      "mean_difference": -0.02777777777777779,
+      "median_difference": -0.01388888888888895,
+      "n_first_better": 0,
+      "n_second_better": 3,
+      "statistic": 0.0,
+      "pvalue": 0.25,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "bp_13_30",
+      "b": "default",
+      "variant": "bp_13_30",
+      "model": "mdm",
+      "n_subjects": 3,
+      "mean_difference": -0.0023148148148148064,
+      "median_difference": 0.0,
+      "n_first_better": 1,
+      "n_second_better": 1,
+      "statistic": 1.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "ica_eog",
+      "b": "default",
+      "variant": "ica_eog",
+      "model": "mdm",
+      "n_subjects": 3,
+      "mean_difference": 0.004629629629629613,
+      "median_difference": 0.0,
+      "n_first_better": 1,
+      "n_second_better": 0,
+      "statistic": 0.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "eog_regression",
+      "b": "default",
+      "variant": "eog_regression",
+      "model": "mdm",
+      "n_subjects": 3,
+      "mean_difference": -0.0092592592592593,
+      "median_difference": -0.01388888888888895,
+      "n_first_better": 1,
+      "n_second_better": 2,
+      "statistic": 1.0,
+      "pvalue": 0.5,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "reject_train",
+      "b": "default",
+      "variant": "reject_train",
+      "model": "mdm",
+      "n_subjects": 3,
+      "mean_difference": -0.0023148148148148437,
+      "median_difference": 0.0,
+      "n_first_better": 0,
+      "n_second_better": 1,
+      "statistic": 0.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "notch",
+      "b": "default",
+      "variant": "notch",
+      "model": "ts_lr",
+      "n_subjects": 3,
+      "mean_difference": 0.0,
+      "median_difference": 0.0,
+      "n_first_better": 0,
+      "n_second_better": 0,
+      "statistic": 0.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "bp_4_40",
+      "b": "default",
+      "variant": "bp_4_40",
+      "model": "ts_lr",
+      "n_subjects": 3,
+      "mean_difference": -0.09027777777777775,
+      "median_difference": -0.09722222222222221,
+      "n_first_better": 0,
+      "n_second_better": 3,
+      "statistic": 0.0,
+      "pvalue": 0.25,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "bp_8_13",
+      "b": "default",
+      "variant": "bp_8_13",
+      "model": "ts_lr",
+      "n_subjects": 3,
+      "mean_difference": -0.055555555555555546,
+      "median_difference": -0.0625,
+      "n_first_better": 0,
+      "n_second_better": 3,
+      "statistic": 0.0,
+      "pvalue": 0.25,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "bp_13_30",
+      "b": "default",
+      "variant": "bp_13_30",
+      "model": "ts_lr",
+      "n_subjects": 3,
+      "mean_difference": -0.023148148148148178,
+      "median_difference": -0.02083333333333337,
+      "n_first_better": 1,
+      "n_second_better": 2,
+      "statistic": 1.0,
+      "pvalue": 0.5,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "ica_eog",
+      "b": "default",
+      "variant": "ica_eog",
+      "model": "ts_lr",
+      "n_subjects": 3,
+      "mean_difference": -0.009259259259259264,
+      "median_difference": 0.0,
+      "n_first_better": 0,
+      "n_second_better": 1,
+      "statistic": 0.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "eog_regression",
+      "b": "default",
+      "variant": "eog_regression",
+      "model": "ts_lr",
+      "n_subjects": 3,
+      "mean_difference": -0.039351851851851825,
+      "median_difference": -0.02777777777777779,
+      "n_first_better": 0,
+      "n_second_better": 3,
+      "statistic": 0.0,
+      "pvalue": 0.25,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "variant_vs_default",
+      "a": "reject_train",
+      "b": "default",
+      "variant": "reject_train",
+      "model": "ts_lr",
+      "n_subjects": 3,
+      "mean_difference": -0.00694444444444442,
+      "median_difference": -0.00694444444444442,
+      "n_first_better": 0,
+      "n_second_better": 2,
+      "statistic": 0.0,
+      "pvalue": 0.5,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "model_vs_csp_lda",
+      "a": "mdm",
+      "b": "csp_lda",
+      "variant": "default",
+      "model": "mdm",
+      "n_subjects": 3,
+      "mean_difference": 0.0092592592592593,
+      "median_difference": -0.02083333333333326,
+      "n_first_better": 1,
+      "n_second_better": 2,
+      "statistic": 3.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "model_vs_csp_lda",
+      "a": "ts_lr",
+      "b": "csp_lda",
+      "variant": "default",
+      "model": "ts_lr",
+      "n_subjects": 3,
+      "mean_difference": 0.02777777777777779,
+      "median_difference": 0.02777777777777779,
+      "n_first_better": 2,
+      "n_second_better": 1,
+      "statistic": 1.0,
+      "pvalue": 0.5,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "model_vs_csp_lda",
+      "a": "mdm",
+      "b": "csp_lda",
+      "variant": "notch",
+      "model": "mdm",
+      "n_subjects": 3,
+      "mean_difference": 0.0092592592592593,
+      "median_difference": -0.02083333333333326,
+      "n_first_better": 1,
+      "n_second_better": 2,
+      "statistic": 3.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "model_vs_csp_lda",
+      "a": "ts_lr",
+      "b": "csp_lda",
+      "variant": "notch",
+      "model": "ts_lr",
+      "n_subjects": 3,
+      "mean_difference": 0.02777777777777779,
+      "median_difference": 0.02777777777777779,
+      "n_first_better": 2,
+      "n_second_better": 1,
+      "statistic": 1.0,
+      "pvalue": 0.5,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "model_vs_csp_lda",
+      "a": "mdm",
+      "b": "csp_lda",
+      "variant": "bp_4_40",
+      "model": "mdm",
+      "n_subjects": 3,
+      "mean_difference": -0.006944444444444457,
+      "median_difference": 0.02083333333333326,
+      "n_first_better": 2,
+      "n_second_better": 1,
+      "statistic": 3.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "model_vs_csp_lda",
+      "a": "ts_lr",
+      "b": "csp_lda",
+      "variant": "bp_4_40",
+      "model": "ts_lr",
+      "n_subjects": 3,
+      "mean_difference": -0.020833333333333332,
+      "median_difference": 0.00694444444444442,
+      "n_first_better": 2,
+      "n_second_better": 1,
+      "statistic": 3.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "model_vs_csp_lda",
+      "a": "mdm",
+      "b": "csp_lda",
+      "variant": "bp_8_13",
+      "model": "mdm",
+      "n_subjects": 3,
+      "mean_difference": 0.01620370370370372,
+      "median_difference": 0.03472222222222221,
+      "n_first_better": 2,
+      "n_second_better": 1,
+      "statistic": 2.0,
+      "pvalue": 0.75,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "model_vs_csp_lda",
+      "a": "ts_lr",
+      "b": "csp_lda",
+      "variant": "bp_8_13",
+      "model": "ts_lr",
+      "n_subjects": 3,
+      "mean_difference": 0.006944444444444457,
+      "median_difference": 0.02083333333333337,
+      "n_first_better": 2,
+      "n_second_better": 1,
+      "statistic": 2.5,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "model_vs_csp_lda",
+      "a": "mdm",
+      "b": "csp_lda",
+      "variant": "bp_13_30",
+      "model": "mdm",
+      "n_subjects": 3,
+      "mean_difference": 0.0023148148148148437,
+      "median_difference": 0.01388888888888895,
+      "n_first_better": 2,
+      "n_second_better": 1,
+      "statistic": 3.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "model_vs_csp_lda",
+      "a": "ts_lr",
+      "b": "csp_lda",
+      "variant": "bp_13_30",
+      "model": "ts_lr",
+      "n_subjects": 3,
+      "mean_difference": -3.700743415417188e-17,
+      "median_difference": 0.0,
+      "n_first_better": 1,
+      "n_second_better": 1,
+      "statistic": 1.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "model_vs_csp_lda",
+      "a": "mdm",
+      "b": "csp_lda",
+      "variant": "ica_eog",
+      "model": "mdm",
+      "n_subjects": 3,
+      "mean_difference": 0.02314814814814814,
+      "median_difference": 0.00694444444444442,
+      "n_first_better": 2,
+      "n_second_better": 1,
+      "statistic": 2.0,
+      "pvalue": 0.75,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "model_vs_csp_lda",
+      "a": "ts_lr",
+      "b": "csp_lda",
+      "variant": "ica_eog",
+      "model": "ts_lr",
+      "n_subjects": 3,
+      "mean_difference": 0.027777777777777752,
+      "median_difference": 0.01388888888888884,
+      "n_first_better": 2,
+      "n_second_better": 1,
+      "statistic": 1.0,
+      "pvalue": 0.5,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "model_vs_csp_lda",
+      "a": "mdm",
+      "b": "csp_lda",
+      "variant": "eog_regression",
+      "model": "mdm",
+      "n_subjects": 3,
+      "mean_difference": 0.0023148148148148064,
+      "median_difference": -0.03472222222222221,
+      "n_first_better": 1,
+      "n_second_better": 2,
+      "statistic": 3.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "model_vs_csp_lda",
+      "a": "ts_lr",
+      "b": "csp_lda",
+      "variant": "eog_regression",
+      "model": "ts_lr",
+      "n_subjects": 3,
+      "mean_difference": -0.009259259259259226,
+      "median_difference": -0.02083333333333326,
+      "n_first_better": 1,
+      "n_second_better": 2,
+      "statistic": 2.0,
+      "pvalue": 0.75,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "model_vs_csp_lda",
+      "a": "mdm",
+      "b": "csp_lda",
+      "variant": "reject_train",
+      "model": "mdm",
+      "n_subjects": 3,
+      "mean_difference": 0.0,
+      "median_difference": -0.02083333333333326,
+      "n_first_better": 1,
+      "n_second_better": 2,
+      "statistic": 3.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    },
+    {
+      "family": "model_vs_csp_lda",
+      "a": "ts_lr",
+      "b": "csp_lda",
+      "variant": "reject_train",
+      "model": "ts_lr",
+      "n_subjects": 3,
+      "mean_difference": 0.013888888888888914,
+      "median_difference": -0.00694444444444442,
+      "n_first_better": 1,
+      "n_second_better": 2,
+      "statistic": 3.0,
+      "pvalue": 1.0,
+      "pvalue_holm": 1.0
+    }
+  ],
+  "reproduces_main_run": {
+    "main_run": "quick",
+    "available": true,
+    "n_subjects_compared": 3,
+    "max_abs_difference": 4.444444444440254e-05,
+    "identical": true
+  },
+  "line_noise": {
+    "line_freq": 50.0,
+    "peak_db": {
+      "median": 11.19437675107349,
+      "min": 7.188754497018054,
+      "max": 12.484749910786672,
+      "n_over_10db": 2
+    },
+    "filter_gain_db": {
+      "default": -68.7091566165677,
+      "bp_4_40": -50.60894520464137,
+      "bp_8_13": -70.69505836295001,
+      "bp_13_30": -65.28889731956342
+    }
+  },
+  "ica": {
+    "median_excluded": 1.0,
+    "max_excluded": 2,
+    "n_subjects_none": 0
+  },
+  "rejection": {
+    "median_share": 0.013888888888888888,
+    "max_share": 0.020833333333333332,
+    "n_subjects_none": 1
+  },
+  "seconds_per_subject": {
+    "csp_lda": 0.9999999999999999,
+    "mdm": 4.7,
+    "ts_lr": 4.699999999999999
+  },
+  "runtime_seconds": {
+    "total": 71.8
+  }
+}
