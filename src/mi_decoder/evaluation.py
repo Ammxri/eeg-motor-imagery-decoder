@@ -229,6 +229,23 @@ def paired_wilcoxon(a: np.ndarray, b: np.ndarray) -> dict[str, float]:
     }
 
 
+def holm(pvalues: np.ndarray) -> np.ndarray:
+    """Holm–Bonferroni adjusted p-values for a family of tests.
+
+    Sort the m p-values; the k-th smallest (k = 0, 1, …) is multiplied by m − k,
+    and the adjusted values are made non-decreasing in that order and capped at 1.
+    Rejecting every test with an adjusted p below alpha keeps the chance of even
+    one false positive in the family at most alpha (Holm 1979).
+    """
+    p = np.asarray(pvalues, dtype=float)
+    adjusted = np.empty_like(p)
+    running = 0.0
+    for rank, index in enumerate(np.argsort(p)):
+        running = max(running, (len(p) - rank) * p[index])
+        adjusted[index] = min(1.0, running)
+    return adjusted
+
+
 def summarize(per_subject: pd.DataFrame) -> dict[str, dict[str, dict[str, float]]]:
     """Mean ± SD, median, min and max of every metric, per model.
 

@@ -9,6 +9,9 @@ CSP, scaler and classifier never see a test trial.
   inner ``GridSearchCV`` (nested cross-validation).
 * Deep-learning comparison: EEGNet (braindecode), trained on the same epochs
   and the same outer folds.
+* Riemannian comparison (step-14): every trial becomes its covariance matrix;
+  MDM assigns the class with the nearest Riemannian mean, TS + LR maps the
+  matrices into the tangent space and trains a logistic regression there.
 """
 
 from __future__ import annotations
@@ -19,8 +22,12 @@ import numpy as np
 import torch
 from braindecode import EEGClassifier
 from braindecode.models import EEGNet
+from pyriemann.classification import MDM
+from pyriemann.estimation import Covariances
+from pyriemann.tangentspace import TangentSpace
 from sklearn.base import BaseEstimator
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GridSearchCV, StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
@@ -197,6 +204,70 @@ def make_eegnet(
         verbose=0,
     )
     return Pipeline([("to_microvolts", FunctionTransformer(_to_microvolts)), ("eegnet", net)])
+
+
+def _volts_to_microvolts64(X: np.ndarray) -> np.ndarray:
+    """Volts → microvolts in float64: covariances of 1e-10 V² are awkward to invert."""
+    return np.asarray(X, dtype=np.float64) * 1e6
+
+
+def make_mdm(covariance: str = "oas") -> Pipeline:
+    """Covariance matrix + minimum distance to the Riemannian class means (Barachant et al. 2012).
+
+    Each trial X ∈ ℝ^(C × T) becomes Σ = X Xᵀ / T (with shrinkage). MDM computes
+    the Riemannian mean of each class on the training fold and assigns a test
+    trial to the class whose mean is nearest in the affine-invariant metric
+    δ(Σ₁, Σ₂) = ‖log(Σ₁^(−1/2) Σ₂ Σ₁^(−1/2))‖_F. No hyperparameters.
+
+    Parameters
+    ----------
+    covariance : str
+        pyriemann covariance estimator. ``"oas"`` shrinks towards a scaled
+        identity, which makes the rank-(C − 1) covariances of average-referenced
+        EEG positive definite; the plain estimate would break the matrix logarithm.
+
+    Returns
+    -------
+    sklearn.pipeline.Pipeline
+        Steps ``to_microvolts`` → ``cov`` → ``mdm``.
+    """
+    return Pipeline(
+        [
+            ("to_microvolts", FunctionTransformer(_volts_to_microvolts64)),
+            ("cov", Covariances(estimator=covariance)),
+            ("mdm", MDM(metric="riemann")),
+        ]
+    )
+
+
+def make_ts_lr(covariance: str = "oas", C: float = 1.0) -> Pipeline:
+    """Covariance + tangent space + logistic regression ("TS + LR" in MOABB).
+
+    The covariances are mapped into the tangent space at their Riemannian mean
+    on the training fold, S = log(Σ_ref^(−1/2) Σ Σ_ref^(−1/2)); the upper
+    triangle of S (C(C + 1)/2 numbers, off-diagonal ones weighted by √2) is an
+    ordinary vector, on which an L2-regularised logistic regression is trained.
+
+    Parameters
+    ----------
+    covariance : str
+        pyriemann covariance estimator (see :func:`make_mdm`).
+    C : float
+        Inverse regularisation strength of the logistic regression.
+
+    Returns
+    -------
+    sklearn.pipeline.Pipeline
+        Steps ``to_microvolts`` → ``cov`` → ``ts`` → ``lr``.
+    """
+    return Pipeline(
+        [
+            ("to_microvolts", FunctionTransformer(_volts_to_microvolts64)),
+            ("cov", Covariances(estimator=covariance)),
+            ("ts", TangentSpace(metric="riemann")),
+            ("lr", LogisticRegression(C=C, max_iter=1000)),
+        ]
+    )
 
 
 def build_classical_models(

@@ -28,6 +28,7 @@ dependencies = [
     "torch>=2.6",
     "braindecode>=2.0",
     "moabb>=1.7",
+    "pyriemann>=0.12",
 ]
 
 [dependency-groups]

@@ -24,13 +24,33 @@ MODEL_LABELS = {
     "csp_svm": "CSP + SVM",
     "eegnet": "EEGNet",
     "ea_csp_lda": "EA + CSP + LDA",
+    "mdm": "MDM",
+    "ts_lr": "TS + LR",
 }
 MODEL_COLORS = {
     "csp_lda": "#7f7f7f",
     "csp_svm": "#2ca02c",
     "eegnet": "#9467bd",
     "ea_csp_lda": "#ff7f0e",
+    "mdm": "#17becf",
+    "ts_lr": "#1f4e9a",
 }
+#: Short names of the pre-processing variants (step-14) for axis labels.
+VARIANT_LABELS = {
+    "default": "8–30 Hz",
+    "notch": "+ notch",
+    "ica_eog": "+ ICA (eyes)",
+    "eog_regression": "+ EOG regression",
+    "reject_train": "+ reject trials",
+}
+
+
+def variant_label(name: str) -> str:
+    """Axis label of a variant; band variants ``bp_<l>_<h>`` become ``<l>–<h> Hz``."""
+    if name.startswith("bp_"):
+        low, high = name[3:].split("_")
+        return f"{low}–{high} Hz"
+    return VARIANT_LABELS.get(name, name)
 
 
 def _save(fig: plt.Figure, path: Path) -> Path:
@@ -426,4 +446,97 @@ def plot_idle(curve: pd.DataFrame, timeline: pd.DataFrame, cue_times: list[float
     ax.set(xlabel="Time in run (s)", ylabel="Probability", ylim=(0, 1), xlim=(t[0], end))
     ax.set_title("Example run of the test day (first 90 s)", fontsize=9, loc="right")
     ax.legend(frameon=False, fontsize=7, loc="lower left", bbox_to_anchor=(0, 1.0), ncol=4)
+    return _save(fig, path)
+
+
+def plot_variant_differences(
+    per_subject: pd.DataFrame, variants: list[str], models: list[str], path: Path
+):
+    """Accuracy change against the default pre-processing, per subject, variant and model."""
+    wide = per_subject.pivot_table(index="subject", columns=["variant", "model"], values="accuracy")
+    others = [v for v in variants if v != "default"]
+    fig, axes = plt.subplots(
+        1, len(models), figsize=(3.4 * len(models), 3.8), sharey=True, squeeze=False
+    )
+    rng = np.random.default_rng(0)
+    for ax, model in zip(axes[0], models, strict=True):
+        base = wide[("default", model)]
+        for pos, variant in enumerate(others):
+            delta = (wide[(variant, model)] - base).to_numpy()
+            jitter = rng.uniform(-0.12, 0.12, len(delta))
+            ax.scatter(pos + jitter, delta, s=6, color=MODEL_COLORS[model], alpha=0.6, zorder=2)
+            ax.boxplot(
+                delta,
+                positions=[pos],
+                widths=0.45,
+                showfliers=False,
+                zorder=3,
+                medianprops={"color": "k"},
+            )
+        ax.axhline(0, color="k", lw=1)
+        ax.set_xticks(
+            range(len(others)), [variant_label(v) for v in others], rotation=45, ha="right"
+        )
+        ax.set_title(f"{MODEL_LABELS[model]} (8–30 Hz: {base.mean():.3f})", fontsize=9)
+        ax.grid(axis="y", alpha=0.3)
+    axes[0][0].set_ylabel("Accuracy minus default (per subject)")
+    fig.suptitle("Pre-processing variants on the same folds", fontsize=10)
+    return _save(fig, path)
+
+
+def plot_riemann_vs_csp(per_subject: pd.DataFrame, models: list[str], path: Path):
+    """Per-subject accuracy of each Riemannian model against CSP + LDA (default variant)."""
+    default = per_subject[per_subject["variant"] == "default"]
+    wide = default.pivot(index="subject", columns="model", values="accuracy")
+    others = [m for m in models if m != "csp_lda"]
+    fig, axes = plt.subplots(1, len(others), figsize=(3.6 * len(others), 3.6), squeeze=False)
+    for ax, model in zip(axes[0], others, strict=True):
+        ax.scatter(wide["csp_lda"], wide[model], s=12, color=MODEL_COLORS[model], zorder=2)
+        ax.plot([0, 1], [0, 1], color="k", lw=1)
+        ax.axhline(0.5, color="k", lw=0.6, ls="--")
+        ax.axvline(0.5, color="k", lw=0.6, ls="--")
+        delta = wide[model] - wide["csp_lda"]
+        ax.set(
+            xlim=(0.2, 1.02),
+            ylim=(0.2, 1.02),
+            xlabel="CSP + LDA accuracy",
+            ylabel=f"{MODEL_LABELS[model]} accuracy",
+            aspect="equal",
+        )
+        ax.set_title(
+            f"{MODEL_LABELS[model]} − CSP + LDA: {delta.mean():+.3f}\n"
+            f"better for {(delta > 0).sum()}, worse for {(delta < 0).sum()} subjects",
+            fontsize=9,
+        )
+        ax.grid(alpha=0.3)
+    return _save(fig, path)
+
+
+def plot_line_noise(
+    freqs: np.ndarray,
+    psd_db: np.ndarray,
+    peak_db: np.ndarray,
+    line_freq: float,
+    band: tuple[float, float],
+    path: Path,
+):
+    """Group spectrum before any filter and how far the mains peak stands out per subject."""
+    fig, (left, right) = plt.subplots(1, 2, figsize=(9, 3.4), width_ratios=(1.6, 1))
+    left.plot(freqs, psd_db, color="k", lw=1)
+    left.axvspan(*band, color="#2ca02c", alpha=0.12, label=f"band-pass {band[0]:g}–{band[1]:g} Hz")
+    left.axvline(line_freq, color="#d62728", lw=1, ls="--", label=f"mains {line_freq:g} Hz")
+    left.set(
+        xlabel="Frequency (Hz)",
+        ylabel="Power (dB re 1 µV²/Hz)",
+        title="Mean spectrum, average reference, no filter",
+    )
+    left.legend(frameon=False, fontsize=8)
+    left.grid(alpha=0.3)
+    right.hist(peak_db, bins=20, color="#7f7f7f")
+    right.set(
+        xlabel=f"{line_freq:g} Hz peak over neighbours (dB)",
+        ylabel="Subjects",
+        title="Mains peak per subject",
+    )
+    right.grid(alpha=0.3)
     return _save(fig, path)
