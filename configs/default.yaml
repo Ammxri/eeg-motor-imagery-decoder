@@ -139,6 +139,11 @@ variants:                         # step-14: pre-processing choices and Riemanni
     bnci2014_001: true
   reject_mad: 3.0                 # training trials with log peak-to-peak > median + 3 robust SD are dropped
 
+stability:                        # step-15: does a subject's "above chance" survive other folds and seeds?
+  n_new_seeds: 20                 # extra fold shuffles: evaluation.random_state + 1, + 2, ...
+  n_permutations_quick: 200
+  n_permutations_full: 1000       # label shuffles per subject, shared by all fold seeds
+
 reference:                        # official MNE CSP example (plausibility check)
   subject: 1
   runs: [6, 10, 14]               # imagined hands vs. feet

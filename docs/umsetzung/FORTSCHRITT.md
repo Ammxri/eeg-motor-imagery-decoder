@@ -1,6 +1,6 @@
 # Fortschritt – EEG Motor-Imagery Decoder
 
-Freigabemodus A (A-01). Git: Arbeitszweig `dev`, Feature-Branches `feat/step-NN-…`, Tags `step-01` … `step-14`;
+Freigabemodus A (A-01). Git: Arbeitszweig `dev`, Feature-Branches `feat/step-NN-…`, Tags `step-01` … `step-15`;
 `main` erhält den Stand zur Abnahme. Kein Push ohne Freigabe.
 
 ## Phasen
@@ -79,9 +79,30 @@ Endläufe (Revision db01cb8, sauberer Stand), mittlere Accuracy mit der Standard
 CSP + LDA mit Standard-Vorverarbeitung reproduziert den Hauptlauf je Proband (größte Abweichung 0,00004, Rundung
 der CSV). Notch ohne messbare Wirkung: Der Bandpass dämpft die Netzfrequenz schon um 98 dB (A) bzw. 69 dB (B).
 Holm-signifikant in der Familie „Variante gegen Standard“ ist nur 4–40 Hz mit CSP + LDA in A (−0,027, Holm
-p = 0,045). ICA, EOG-Regression und Trial-Ausschluss verändern die Accuracy um weniger als einen Prozentpunkt.
+p = 0,045). ICA, EOG-Regression und Trial-Ausschluss verändern die mittlere Accuracy um höchstens 1,3 Prozentpunkte
+(ICA in B, TS + LR), nie signifikant.
 TS + LR gegen CSP + LDA: −0,001 (A), +0,017 (B), beides nicht signifikant. MDM: −0,061 in A (Holm p < 0,001,
 gegen Zufall p = 0,59), −0,012 in B.
+
+## Leserfrage nach v1.2.0 (D-05, 27.12.2026)
+
+| Schritt | Inhalt | Tag | Ergebnis |
+|---|---|---|---|
+| X-07 | Stabilität je Proband: neue Folds, neue Permutationen, andere Daten (`stability.py`) | `step-15` | siehe unten; README „Do the same people stay above chance?“ |
+
+Endläufe (Revision 46b9e0e, sauberer Stand; der Laptop lief stark gedrosselt):
+
+| Lauf | Probanden | Laufzeit | über Zufall im Hauptlauf | je neuem Fold-Seed (20) | andere Daten |
+|---|---|---|---|---|---|
+| physionet stability-full | 106 | 37,3 min | 26 | 20–29, davon im Mittel 21 der 26 | Leave-one-run-out: 27, davon 21 der 26 |
+| bnci2014_001 stability-full | 9 | 9,5 min | 9 | je Tag für sich 7–9 | Tage getauscht: 8 |
+
+Von den 26 bestehen 11 bei allen 20 Seeds, 15 manchmal; von den übrigen 80 bestehen 57 nie. Neue Permutationen ändern
+fast nichts (25 der 26 in allen fünf Sätzen). Die Accuracy eines Probanden korreliert zwischen zwei Runs nur mit
+r = 0,41. Der wiederholte Hauptlauf trifft die Accuracy aller Probanden; die Abweichung der p-Werte erklärt A-36.
+
+Korrigiert: In dieser Datei und in der Matrix stand für ICA, EOG-Regression und Ausschluss „unter einem Prozentpunkt“;
+richtig sind höchstens 1,3 (B, ICA, TS + LR).
 
 ## Tests
 

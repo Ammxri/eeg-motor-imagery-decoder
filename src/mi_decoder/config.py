@@ -234,6 +234,20 @@ VARIANT_MODELS = ("csp_lda", "mdm", "ts_lr")
 
 
 @dataclass(frozen=True)
+class StabilityConfig:
+    """Per-subject significance under other fold seeds and label shuffles (step-15)."""
+
+    n_new_seeds: int = 20
+    n_permutations_quick: int = 200
+    n_permutations_full: int = 1000
+
+    def n_permutations(self, mode: str) -> int:
+        """Label shuffles for ``quick`` or ``full``."""
+        _check_mode(mode)
+        return self.n_permutations_quick if mode == "quick" else self.n_permutations_full
+
+
+@dataclass(frozen=True)
 class Config:
     """The complete configuration."""
 
@@ -252,6 +266,7 @@ class Config:
     idle: IdleConfig
     demo: DemoConfig
     variants: VariantsConfig
+    stability: StabilityConfig
 
     def dataset(self, name: str) -> DatasetConfig:
         """Return the settings of one dataset or raise a helpful error."""
@@ -332,6 +347,12 @@ def _validate(cfg: Config) -> None:
         raise ValueError("variants: invalid ICA band or number of components")
     if var.reject_mad <= 0:
         raise ValueError("variants.reject_mad must be positive")
+    stab = cfg.stability
+    if stab.n_new_seeds < 2:
+        raise ValueError("stability.n_new_seeds must be at least 2")
+    for mode in MODES:
+        if stab.n_permutations(mode) < cfg.evaluation.n_permutations(mode):
+            raise ValueError(f"stability: {mode} needs at least the permutations of the main run")
     keys = {"dataset", "window", "bandpass", "sessions", "models", "source"}
     for name, proto in loso.protocols.items():
         if set(proto) != keys:
@@ -384,6 +405,7 @@ def load_config(path: str | Path | None = None) -> Config:
         "idle",
         "demo",
         "variants",
+        "stability",
     }
     unknown = sorted(set(raw) - top_level)
     if unknown:
@@ -412,6 +434,7 @@ def load_config(path: str | Path | None = None) -> Config:
         idle=_section(IdleConfig, raw.get("idle")),
         demo=_section(DemoConfig, raw.get("demo")),
         variants=_section(VariantsConfig, raw.get("variants")),
+        stability=_section(StabilityConfig, raw.get("stability")),
     )
     _validate(cfg)
     return cfg

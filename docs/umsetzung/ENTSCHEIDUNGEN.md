@@ -41,6 +41,10 @@ Läufe statt nur Text. `step-14` bringt `variants.py` (Vorverarbeitungs-Variante
 den Folds von `run`, beide Datensätze), Release v1.2.0 und einen englischen „Part 3“ des Guides (Kapitel zu LOSO,
 Online/Idle/Demo und den beiden neuen Fragen). Teil 2 bleibt unverändert; D-01 und D-03 gelten weiter.
 
+**D-05 Schritt 15 auf eine Leserfrage hin (26.12.2026).** Eine Antwort auf einen der Beiträge zu v1.2.0 fragt, ob
+dieselben Personen über Zufall bleiben, wenn man den Seed ändert oder die Folds neu mischt. Der
+Projektverantwortliche entscheidet: erst messen, dann antworten. `step-15` bringt `stability.py`.
+
 ## Annahmen
 
 **A-01 Freigabemodus A.** Die Phasen P0–P7 laufen ohne Rückfrage. Gestoppt wird nur, wenn Gate 1 (Referenz) oder
@@ -231,6 +235,32 @@ alle Varianten werden auf denselben Testtrials bewertet.
 Stichprobenkovarianz nur Rang C − 1, der Matrix-Logarithmus bräuchte vollen Rang), Daten in µV und float64. MDM mit
 affin-invarianter Metrik; TS + LR: Tangentialraum am Riemann-Mittel des Trainingsfolds, logistische Regression mit
 C = 1. Keine Suche über Hyperparameter, damit der Vergleich mit dem ebenfalls ungetunten CSP + LDA fair bleibt.
+
+**A-35 Stabilität je Proband (Schritt 15), Regeln vor dem ersten Lauf festgelegt.** Geprüft wird genau das Modell, aus
+dem die Zahl „26 von 106“ stammt: CSP + LDA, p < 0,05 im Permutationstest je Proband.
+
+1. *Neue Folds:* 20 neue Seeds (43–62) für `StratifiedKFold`. Berichtet wird je Seed, wie viele der 26 übrig bleiben
+   und wie viele neue dazukommen, und je Proband, bei wie vielen der 20 Seeds er über Zufall liegt (immer, manchmal,
+   nie). Seed 42 zählt nicht mit, weil die 26 mit ihm ausgewählt wurden. Alle Seeds teilen sich eine Nullverteilung
+   aus 1000 Ziehungen; jede Ziehung mischt die Labels und zieht neue stratifizierte Folds. Tragen die Labels keine
+   Information, ist jeder Seed mit den echten Labels nur eine weitere solche Ziehung, der p-Wert gilt also für jeden
+   Seed. (Zuerst waren eigene Permutationen je Seed vorgesehen; vor dem ersten Lauf geändert, weil das auf dem
+   Laptop rund zehn Stunden gerechnet hätte.)
+2. *Neue Permutationen:* Accuracy des Hauptlaufs gegen fünf getrennte Blöcke zu 200 Ziehungen.
+3. *Andere Daten statt anderer Folds:* Neue Folds mischen dieselben Trials und sagen nichts über neue Aufnahmen.
+   Deshalb in A Leave-one-run-out (Permutation innerhalb der Runs, Korrelation der Accuracy zwischen den Runs) und in B
+   die Tage getauscht sowie jeder Tag für sich kreuzvalidiert (auch hier 20 Seeds).
+
+Bei B gibt es keinen Fold-Seed (Training Tag 1, Test Tag 2); dort greifen nur 2 und 3. Gerechnet wird mit einem
+gebündelten CSP + LDA auf den Kovarianzen der Trials. Er ist mathematisch identisch mit der MNE-/scikit-learn-Pipeline;
+Accuracy und p-Wert je Proband müssen den Hauptlauf reproduzieren (`reproduces_main_run`).
+
+**A-36 Gleichstände im Permutationstest (Befund aus Schritt 15).** Der wiederholte Hauptlauf trifft die Accuracy aller
+106 Probanden, aber 47 p-Werte weichen ab (höchstens 0,114). Ursache: `permutation_test_score` vergleicht mit `>=`, und
+gleiche Accuracies unterscheiden sich durch Rundung in der letzten Stelle, wenn die Foldwerte in anderer Reihenfolge
+summiert werden. Solche Gleichstände gehen verloren, der p-Wert wird etwas zu klein. Nachgerechnet an den 16 Probanden
+mit der größten Abweichung: ohne Toleranz stimmen alle p-Werte exakt. `stability.py` zählt Gleichstände mit einer
+Toleranz von 1e-9 mit. Die 26 Probanden mit p < 0,05 bleiben dieselben; der Hauptlauf bleibt vorerst unverändert.
 
 **A-16 Optionale Notebooks.** `02_eegnet.ipynb` und `03_bci_iv_2a.ipynb` sind laut FR-15 optional und entfallen;
 beides läuft über dieselbe CLI (`--dataset bnci2014_001`) und steht im README.

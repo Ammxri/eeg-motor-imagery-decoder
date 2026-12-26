@@ -512,6 +512,50 @@ def plot_riemann_vs_csp(per_subject: pd.DataFrame, models: list[str], path: Path
     return _save(fig, path)
 
 
+def plot_seed_stability(tests: pd.DataFrame, reference: set[int], alpha: float, path: Path):
+    """Accuracy range over fold seeds per subject, and how many seeds are significant.
+
+    Parameters
+    ----------
+    tests : DataFrame
+        One row per subject and seed with ``accuracy`` and ``pvalue`` (one scheme).
+    reference : set of int
+        Subjects above chance in the main run.
+    alpha : float
+        Significance level.
+    path : Path
+        PNG file to write.
+    """
+    accuracy = tests.pivot(index="subject", columns="seed", values="accuracy")
+    counts = (tests.pivot(index="subject", columns="seed", values="pvalue") < alpha).sum(axis=1)
+    n_seeds = accuracy.shape[1]
+    order = accuracy.mean(axis=1).sort_values().index
+    accuracy, counts = accuracy.loc[order], counts.loc[order]
+    in_main = counts.index.isin(reference)
+    colors = np.where(in_main, "#d62728", "#7f7f7f")
+    labels = {True: f"above chance in the main run ({in_main.sum()})", False: "not above chance"}
+    x = np.arange(len(order))
+    fig, axes = plt.subplots(2, 1, figsize=(9, 5.2), sharex=True, height_ratios=[1.4, 1])
+    axes[0].vlines(x, accuracy.min(axis=1), accuracy.max(axis=1), color=colors, lw=1.6, alpha=0.6)
+    for flag, label in labels.items():
+        show = in_main == flag
+        color = "#d62728" if flag else "#7f7f7f"
+        axes[0].plot(x[show], accuracy.mean(axis=1)[show], "o", ms=3, color=color, label=label)
+        axes[1].bar(x[show], counts[show], width=0.8, color=color)
+    axes[0].axhline(0.5, color="k", lw=0.8, ls="--")
+    axes[0].set(ylabel="Accuracy: mean and range", title=f"CSP + LDA, {n_seeds} new fold shuffles")
+    axes[0].legend(loc="upper left", frameon=False, fontsize=8)
+    axes[1].set(
+        xlabel="Subjects, sorted by mean accuracy",
+        ylabel=f"Shuffles with p < {alpha:g}",
+        ylim=(0, n_seeds * 1.03),
+        xticks=[],
+    )
+    for ax in axes:
+        ax.grid(alpha=0.3, axis="y")
+    return _save(fig, path)
+
+
 def plot_line_noise(
     freqs: np.ndarray,
     psd_db: np.ndarray,
