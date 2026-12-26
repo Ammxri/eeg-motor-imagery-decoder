@@ -18,6 +18,10 @@ Pre-processing variants and Riemannian models on the same folds as ``run``::
 
     python -m mi_decoder variants --dataset bnci2014_001 --mode full
 
+Do the same subjects stay above chance with other folds and seeds? (needs ``run`` first)::
+
+    python -m mi_decoder stability --dataset physionet --mode full
+
 Only the plausibility check against the official MNE example::
 
     python -m mi_decoder reference
@@ -38,6 +42,7 @@ from mi_decoder.literature import to_markdown, write_comparison
 from mi_decoder.online import run_online
 from mi_decoder.pipeline import run_dataset
 from mi_decoder.reference import run_reference_check
+from mi_decoder.stability import run_stability
 from mi_decoder.utils import setup_logging
 from mi_decoder.variants import run_variants
 
@@ -62,6 +67,13 @@ def _parser() -> argparse.ArgumentParser:
     variants.add_argument("--dataset", default="physionet", help="physionet or bnci2014_001")
     variants.add_argument("--mode", default="quick", choices=MODES)
     variants.add_argument("--n-jobs", type=int, default=None, help="parallel subjects")
+
+    stability = sub.add_parser(
+        "stability", help="per-subject significance with other folds, shuffles and data splits"
+    )
+    stability.add_argument("--dataset", default="physionet", help="physionet or bnci2014_001")
+    stability.add_argument("--mode", default="quick", choices=MODES)
+    stability.add_argument("--n-jobs", type=int, default=None, help="parallel subjects")
 
     fetch = sub.add_parser("download", help="only download the raw data")
     fetch.add_argument("--dataset", default="physionet")
@@ -137,6 +149,17 @@ def main(argv: list[str] | None = None) -> int:
                 f"{variant:13s} "
                 + "  ".join(f"{m} {v['accuracy']['mean']:.3f}" for m, v in models.items())
             )
+        print(json.dumps(summary["reproduces_main_run"], indent=2))
+        return 0
+
+    if args.command == "stability":
+        summary = run_stability(cfg, args.dataset, args.mode, n_jobs=args.n_jobs)
+        print(f"main run: {summary['reference']['n_significant']} of {summary['n_subjects']}")
+        for scheme, result in summary["reseeded"].items():
+            print(f"{scheme:18s} {json.dumps(result['per_seed'])}")
+            print(f"{'':18s} main run's subjects: {json.dumps(result['reference_subjects'])}")
+        for scheme, result in summary["single"].items():
+            print(f"{scheme:18s} {json.dumps(result)}")
         print(json.dumps(summary["reproduces_main_run"], indent=2))
         return 0
 
