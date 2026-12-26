@@ -17,8 +17,8 @@ pre-processing choices and a Riemannian baseline (Part 3, tags `step-11` to `ste
 compared with EEGNet, evaluated within subjects with nested cross-validation, permutation tests and group
 statistics on two public datasets.** Then the harder questions: how well does it work on people it has never seen,
 compared with published numbers; what happens when the recordings arrive as a live stream; can it tell when nobody
-wants to steer; a short closed-loop demo; and do other pre-processing choices or a Riemannian classifier change the
-picture.
+wants to steer; a short closed-loop demo; do other pre-processing choices or a Riemannian classifier change the
+picture; and do the same people stay above chance when the folds are reshuffled.
 
 ## Results
 
@@ -288,6 +288,36 @@ dropped.
   <img src="results/bnci2014_001/variants-full/figures/riemann_vs_csp.png" width="640" alt="MDM and TS + LR against CSP + LDA per subject, dataset B">
 </p>
 
+## Do the same people stay above chance?
+
+A reader asked whether the 26 subjects above chance in dataset A are the same people when the seed changes or the
+folds are reshuffled. `python -m mi_decoder stability --dataset <dataset> --mode full` repeats the per-subject
+permutation test (CSP + LDA, p < 0.05). Short answer: the number is stable, the list only partly.
+
+| Dataset A | Subjects above chance (of 106) | Of the main run's 26 |
+|---|---|---|
+| Main run (one fold seed, 200 permutations) | 26 | 26 |
+| 20 new fold seeds, 1000 permutations | 20–29, mean 24.6 | 19–25, mean 21.1 |
+| 5 new sets of 200 permutations | 26–27 | 25–26 |
+| Train on two runs, test on the third | 27 | 21 |
+
+* **Who is stable:** 11 of the 26 pass with all 20 new fold seeds, 15 with some of them. Of the other 80
+  subjects, 57 never pass and 23 pass at least once. About 5 of 106 would pass by luck alone.
+* **Why:** with 45 trials per subject, the accuracy of one person typically spans 22 points between the best and the
+  worst of the 20 shuffles.
+* **New folds are not new data.** The accuracy in one run correlates with the accuracy in another run at only
+  r = 0.41; the mean over three runs reaches a reliability of 0.68. A single "above chance" label for a
+  subject in the middle should not be trusted; the group result and the strongest subjects can be.
+* **Dataset B** (144 trials per day): cross-validated within one day, 7 of 9 subjects pass with all 20 fold seeds on day 1
+  and 7 of 9 on day 2. With the days swapped (train on day 2, test on day 1), 8 of 9 stay above chance.
+* **Check:** the repeated main run gives the same accuracy for every subject. In dataset A,
+  47 p-values are larger than in the main run (by at most 0.11), because scikit-learn's permutation test misses
+  ties that differ only by a rounding error. None of them crosses 0.05, so the 26 subjects stay the same.
+
+<p align="center">
+  <img src="results/physionet/stability-full/figures/kfold.png" width="800" alt="Accuracy range over 20 fold shuffles and number of significant shuffles per subject, dataset A">
+</p>
+
 ## Method
 
 ```mermaid
@@ -352,6 +382,7 @@ python -m mi_decoder online --mode full                        # pseudo-online r
 python -m mi_decoder idle --mode full                          # idle detection (rest vs. control gate)
 python -m mi_decoder demo                                      # closed-loop demo video
 python -m mi_decoder variants --dataset physionet --mode full  # pre-processing variants, MDM and TS + LR
+python -m mi_decoder stability --dataset physionet --mode full # same subjects with other folds and seeds?
 pip install -r requirements-dev.lock && pytest                 # tests (some download subject 1)
 ```
 
@@ -375,6 +406,7 @@ src/mi_decoder/
   idle.py                   rest-vs-control detector, gate, operating curve
   demo.py                   closed-loop demo video
   variants.py               pre-processing variants and Riemannian models on the main run's folds
+  stability.py              per-subject significance with other folds, label shuffles and data splits
   plots.py                  figures
   reference.py              reproduction of the official MNE CSP example (plausibility check)
   __main__.py               command line
@@ -385,6 +417,7 @@ results/<dataset>/<mode>/   metrics_per_subject.csv, model_comparison.csv, hyper
                             time_resolved_accuracy.csv, excluded_subjects.csv, summary.json, figures/
 results/<dataset>/loso-*/   leave-one-subject-out per protocol; online-*/, idle-*/ for dataset B
 results/<dataset>/variants-*/  pre-processing variants and Riemannian models
+results/<dataset>/stability-*/ every subject tested again with new folds, shuffles and data splits
 results/demo/               demo video, preview, frames and summary
 docs/umsetzung/             requirements matrix, decisions and progress log (German)
 ```
