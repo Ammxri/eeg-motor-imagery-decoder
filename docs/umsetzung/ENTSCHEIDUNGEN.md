@@ -255,5 +255,12 @@ Bei B gibt es keinen Fold-Seed (Training Tag 1, Test Tag 2); dort greifen nur 2 
 gebündelten CSP + LDA auf den Kovarianzen der Trials. Er ist mathematisch identisch mit der MNE-/scikit-learn-Pipeline;
 Accuracy und p-Wert je Proband müssen den Hauptlauf reproduzieren (`reproduces_main_run`).
 
+**A-36 Gleichstände im Permutationstest (Befund aus Schritt 15).** Der wiederholte Hauptlauf trifft die Accuracy aller
+106 Probanden, aber 47 p-Werte weichen ab (höchstens 0,114). Ursache: `permutation_test_score` vergleicht mit `>=`, und
+gleiche Accuracies unterscheiden sich durch Rundung in der letzten Stelle, wenn die Foldwerte in anderer Reihenfolge
+summiert werden. Solche Gleichstände gehen verloren, der p-Wert wird etwas zu klein. Nachgerechnet an den 16 Probanden
+mit der größten Abweichung: ohne Toleranz stimmen alle p-Werte exakt. `stability.py` zählt Gleichstände mit einer
+Toleranz von 1e-9 mit. Die 26 Probanden mit p < 0,05 bleiben dieselben; der Hauptlauf bleibt vorerst unverändert.
+
 **A-16 Optionale Notebooks.** `02_eegnet.ipynb` und `03_bci_iv_2a.ipynb` sind laut FR-15 optional und entfallen;
 beides läuft über dieselbe CLI (`--dataset bnci2014_001`) und steht im README.

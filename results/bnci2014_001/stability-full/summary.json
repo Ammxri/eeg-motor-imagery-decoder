@@ -1,0 +1,233 @@
+{
+  "metadata": {
+    "dataset": "bnci2014_001",
+    "mode": "full",
+    "seed": 42,
+    "n_jobs": 3,
+    "timestamp_utc": "2026-12-26T15:25:12+00:00",
+    "git_revision": "46b9e0ee44d03460cc8802e5a6df4894f9fb389a",
+    "platform": "Windows 11 (AMD64)",
+    "cpu_count": 16,
+    "command": "C:\\Users\\ammar\\Desktop\\Buisness\\Projekte\\eeg-motor-imagery-decoder\\src\\mi_decoder\\__main__.py stability --dataset bnci2014_001 --mode full --n-jobs 3",
+    "packages": {
+      "python": "3.13.7",
+      "mi-decoder": "1.0.0",
+      "mne": "1.13.2",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.9.1",
+      "pandas": "3.1.1",
+      "matplotlib": "3.11.2",
+      "torch": "2.15.0+cpu",
+      "braindecode": "2.1.0",
+      "skorch": "1.4.0",
+      "moabb": "1.7.2"
+    },
+    "model": "csp_lda",
+    "alpha": 0.05,
+    "n_permutations": 1000,
+    "settings": {
+      "n_new_seeds": 20,
+      "n_permutations_quick": 200,
+      "n_permutations_full": 1000
+    }
+  },
+  "n_subjects": 9,
+  "excluded_subjects": [],
+  "reference": {
+    "n_significant": 9,
+    "subjects": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "expected_by_chance": 0.45
+  },
+  "reproduces_main_run": {
+    "n_subjects_compared": 9,
+    "max_abs_difference_accuracy": 4.444444444440254e-05,
+    "max_abs_difference_pvalue": 4.9751243781094925e-05,
+    "n_pvalues_different": 0,
+    "accuracy_identical": true
+  },
+  "reseeded": {
+    "permutation_draw": {
+      "n_seeds": 5,
+      "per_seed": {
+        "n_significant": {
+          "mean": 9.0,
+          "min": 9,
+          "max": 9
+        },
+        "n_kept": {
+          "mean": 9.0,
+          "min": 9,
+          "max": 9
+        },
+        "n_lost": {
+          "mean": 0.0,
+          "min": 0,
+          "max": 0
+        },
+        "n_new": {
+          "mean": 0.0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "subjects": {
+        "always": 9,
+        "sometimes": 0,
+        "never": 0
+      },
+      "reference_subjects": {
+        "always": 9,
+        "sometimes": 0,
+        "never": 0
+      },
+      "other_subjects": {
+        "always": 0,
+        "sometimes": 0,
+        "never": 0
+      },
+      "accuracy": {
+        "sd_over_seeds_median": 0.0,
+        "sd_over_seeds_max": 1.2412670766236366e-16,
+        "range_over_seeds_median": 0.0,
+        "sd_between_subjects": 0.1336893235059507,
+        "spearman_between_seeds": 1.0
+      }
+    },
+    "kfold_day1": {
+      "n_seeds": 20,
+      "per_seed": {
+        "n_significant": {
+          "mean": 8.6,
+          "min": 7,
+          "max": 9
+        },
+        "n_kept": {
+          "mean": 8.6,
+          "min": 7,
+          "max": 9
+        },
+        "n_lost": {
+          "mean": 0.4,
+          "min": 0,
+          "max": 2
+        },
+        "n_new": {
+          "mean": 0.0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "subjects": {
+        "always": 7,
+        "sometimes": 2,
+        "never": 0
+      },
+      "reference_subjects": {
+        "always": 7,
+        "sometimes": 2,
+        "never": 0
+      },
+      "other_subjects": {
+        "always": 0,
+        "sometimes": 0,
+        "never": 0
+      },
+      "accuracy": {
+        "sd_over_seeds_median": 0.025186400151720505,
+        "sd_over_seeds_max": 0.032756768716864025,
+        "range_over_seeds_median": 0.09064039408867008,
+        "sd_between_subjects": 0.1517476407238045,
+        "spearman_between_seeds": 0.9407168838016251
+      }
+    },
+    "kfold_day2": {
+      "n_seeds": 20,
+      "per_seed": {
+        "n_significant": {
+          "mean": 7.95,
+          "min": 7,
+          "max": 9
+        },
+        "n_kept": {
+          "mean": 7.95,
+          "min": 7,
+          "max": 9
+        },
+        "n_lost": {
+          "mean": 1.05,
+          "min": 0,
+          "max": 2
+        },
+        "n_new": {
+          "mean": 0.0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "subjects": {
+        "always": 7,
+        "sometimes": 2,
+        "never": 0
+      },
+      "reference_subjects": {
+        "always": 7,
+        "sometimes": 2,
+        "never": 0
+      },
+      "other_subjects": {
+        "always": 0,
+        "sometimes": 0,
+        "never": 0
+      },
+      "accuracy": {
+        "sd_over_seeds_median": 0.01924380577052084,
+        "sd_over_seeds_max": 0.03594883332132796,
+        "range_over_seeds_median": 0.0694581280788178,
+        "sd_between_subjects": 0.16808398008600936,
+        "spearman_between_seeds": 0.9704532143110998
+      }
+    }
+  },
+  "single": {
+    "main_run_repeated": {
+      "accuracy_mean": 0.7854938271604939,
+      "n_significant": 9,
+      "n_kept": 9,
+      "n_lost": 0,
+      "n_new": 0,
+      "after_fdr": {
+        "n_significant": 9,
+        "n_kept": 9,
+        "n_lost": 0,
+        "n_new": 0
+      }
+    },
+    "day2_to_day1": {
+      "accuracy_mean": 0.7445987654320988,
+      "n_significant": 8,
+      "n_kept": 8,
+      "n_lost": 1,
+      "n_new": 0,
+      "after_fdr": {
+        "n_significant": 8,
+        "n_kept": 8,
+        "n_lost": 1,
+        "n_new": 0
+      }
+    }
+  },
+  "runtime_seconds": {
+    "total": 572.3
+  }
+}
