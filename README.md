@@ -11,7 +11,7 @@ written for release v1.0.0).
 
 📘 **[Parts 2 and 3 on Gumroad](https://bvbahad.gumroad.com/l/eeg-mi-guide)** – CSP, LDA/SVM, EEGNet and the
 statistics (Part 2, tags `step-04` to `step-10`), then leave-one-subject-out, pseudo-online, idle detection, the demo,
-pre-processing choices and a Riemannian baseline (Part 3, tags `step-11` to `step-14`).
+pre-processing choices, a Riemannian baseline and per-subject stability (Part 3, tags `step-11` to `step-15`).
 
 **Decoding imagined left- vs. right-hand movements from EEG with a classical band-pass → CSP → LDA/SVM pipeline,
 compared with EEGNet, evaluated within subjects with nested cross-validation, permutation tests and group
